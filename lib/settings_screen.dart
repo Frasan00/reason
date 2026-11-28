@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'l10n/generated/app_localizations.dart';
+import 'recorder_controller.dart';
+import 'sensitivity_test_sheet.dart';
 import 'settings.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -14,6 +16,9 @@ class SettingsScreen extends StatefulWidget {
     required this.onPickFolder,
     required this.onUseAppStorage,
     required this.onLoadTimeZones,
+    required this.onJoltSamples,
+    required this.onStartSensitivityTest,
+    required this.onStopSensitivityTest,
   });
 
   final Settings initial;
@@ -22,6 +27,9 @@ class SettingsScreen extends StatefulWidget {
   final Future<Settings?> Function() onPickFolder;
   final Future<Settings?> Function() onUseAppStorage;
   final Future<List<String>> Function() onLoadTimeZones;
+  final Stream<JoltSample> Function() onJoltSamples;
+  final Future<void> Function(CrashSensitivity) onStartSensitivityTest;
+  final Future<void> Function() onStopSensitivityTest;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -98,6 +106,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
     await _change(_draft.copyWith(audio: allowed));
+  }
+
+  Future<void> _openSensitivityTest() async {
+    final sensitivity = _draft.sensitivity;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => SensitivityTestSheet(
+        sensitivity: sensitivity,
+        samples: widget.onJoltSamples(),
+        onStart: () => widget.onStartSensitivityTest(sensitivity),
+        onStop: widget.onStopSensitivityTest,
+      ),
+    );
   }
 
   Future<void> _pickTimeZone() async {
@@ -265,6 +289,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
             onSelected: (sensitivity) =>
                 _change(_draft.copyWith(sensitivity: sensitivity)),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: _openSensitivityTest,
+            icon: const Icon(Icons.vibration, size: 18),
+            label: Text(l10n.testSensitivity),
           ),
         ),
         _Caption(l10n.crashSensitivityInfo),

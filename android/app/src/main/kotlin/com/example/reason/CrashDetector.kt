@@ -10,6 +10,10 @@ class CrashDetector(
     private var initialized = false
     private var lastLockElapsedMs = Long.MIN_VALUE
 
+    /** Impact signal of the last sample, in m/s², gravity removed. */
+    var lastJoltMps2 = 0f
+        private set
+
     fun onSample(
         x: Float,
         y: Float,
@@ -32,7 +36,8 @@ class CrashDetector(
         val dx = x - gravity[0]
         val dy = y - gravity[1]
         val dz = z - gravity[2]
-        if (sqrt(dx * dx + dy * dy + dz * dz) < thresholdMps2) return false
+        lastJoltMps2 = sqrt(dx * dx + dy * dy + dz * dz)
+        if (lastJoltMps2 < thresholdMps2) return false
 
         if (lastLockElapsedMs != Long.MIN_VALUE &&
             nowElapsedMs - lastLockElapsedMs < lockWindowMs

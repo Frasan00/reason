@@ -40,6 +40,9 @@ void main() {
             onPickFolder: () async => null,
             onUseAppStorage: () async => null,
             onLoadTimeZones: () async => const ['UTC', 'Europe/Rome'],
+            onJoltSamples: () => const Stream<JoltSample>.empty(),
+            onStartSensitivityTest: (_) async {},
+            onStopSensitivityTest: () async {},
           ),
         ),
       );

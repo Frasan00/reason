@@ -239,6 +239,9 @@ class _RecordScreenState extends State<RecordScreen>
           onPickFolder: _pickFolder,
           onUseAppStorage: _useAppStorage,
           onLoadTimeZones: widget.recorder.getTimeZones,
+          onJoltSamples: () => widget.recorder.joltSamples,
+          onStartSensitivityTest: widget.recorder.startSensitivityTest,
+          onStopSensitivityTest: widget.recorder.stopSensitivityTest,
         ),
       ),
     );

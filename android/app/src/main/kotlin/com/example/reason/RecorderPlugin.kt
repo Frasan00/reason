@@ -10,12 +10,17 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.LocaleList
+import android.os.SystemClock
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.DynamicRange
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -37,6 +42,7 @@ class RecorderPlugin(
     private val context: Context = activity.applicationContext
     private val methodChannel = MethodChannel(messenger, "reason/recorder")
     private val eventChannel = EventChannel(messenger, "reason/recorder_events")
+    private val testChannel = EventChannel(messenger, "reason/crash_test_events")
     private val mainHandler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
 
@@ -54,18 +60,103 @@ class RecorderPlugin(
     private var carStamp = false
     private var carZone: String? = null
     private var activityVisible = false
+    private var testDetector: CrashDetector? = null
+    private var testThreshold = 0f
+    private var testManager: SensorManager? = null
+    private var testSink: EventChannel.EventSink? = null
+    private var testHits = 0
+    private var lastTestEmit = 0L
 
     fun register() {
         methodChannel.setMethodCallHandler(this)
         eventChannel.setStreamHandler(this)
+        testChannel.setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                testSink = events
+            }
+
+            override fun onCancel(arguments: Any?) {
+                testSink = null
+                stopSensitivityTest()
+            }
+        })
     }
 
     fun setActivityVisible(visible: Boolean) {
         activityVisible = visible
     }
 
+    private val testListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            val detector = testDetector ?: return
+            val values = event.values
+            if (values.size < 3) return
+            val counted = detector.onSample(
+                values[0],
+                values[1],
+                values[2],
+                SystemClock.elapsedRealtime(),
+            )
+            if (counted) testHits++
+            val now = SystemClock.elapsedRealtime()
+            if (!counted && now - lastTestEmit < TEST_EMIT_MS) return
+            lastTestEmit = now
+            testSink?.success(
+                mapOf(
+                    "jolt" to detector.lastJoltMps2,
+                    "threshold" to testThreshold,
+                    "counted" to counted,
+                    "hits" to testHits,
+                ),
+            )
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
+
+    /** Runs the same detector the recorder uses, so the numbers match a drive. */
+    private fun startSensitivityTest(
+        call: MethodCall,
+        result: MethodChannel.Result,
+    ) {
+        stopSensitivityTest()
+        val manager = context.getSystemService(SensorManager::class.java)
+        val sensor = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (manager == null || sensor == null) {
+            result.error("no_sensor", "No accelerometer on this device", null)
+            return
+        }
+        testThreshold = CrashSensitivity.thresholdMps2(
+            call.argument<String>("sensitivity"),
+            sensor.maximumRange,
+        )
+        testDetector = CrashDetector(testThreshold)
+        testManager = manager
+        testHits = 0
+        lastTestEmit = 0L
+        val registered = manager.registerListener(
+            testListener,
+            sensor,
+            SensorManager.SENSOR_DELAY_GAME,
+            mainHandler,
+        )
+        if (!registered) {
+            stopSensitivityTest()
+            result.error("no_sensor", "The accelerometer is busy", null)
+            return
+        }
+        result.success(null)
+    }
+
+    private fun stopSensitivityTest() {
+        testManager?.unregisterListener(testListener)
+        testManager = null
+        testDetector = null
+    }
+
     /** The activity is going away: stop the detector and the worker thread. */
     fun dispose() {
+        stopSensitivityTest()
         runCatching { carDetector?.stop() }
         carDetector = null
         methodChannel.setMethodCallHandler(null)
@@ -113,6 +204,12 @@ class RecorderPlugin(
             "setStorageFolder" -> setStorageFolder(call, result)
 
             "applyRetention" -> applyRetention(call, result)
+            "startSensitivityTest" -> startSensitivityTest(call, result)
+            "stopSensitivityTest" -> {
+                stopSensitivityTest()
+                result.success(null)
+            }
+
             "getTimeZones" -> result.success(
                 java.util.TimeZone.getAvailableIDs().sorted(),
             )
@@ -735,6 +832,7 @@ class RecorderPlugin(
         RecorderService.instance?.statusMap() ?: StatusBus.idleStatus(context)
 
     private companion object {
+        const val TEST_EMIT_MS = 100L
         const val CAR_CHANNEL_ID = "reason.car"
         const val REQUEST_PICK_FOLDER = 7101
         val CAMERA_VALUES = setOf("rear", "front")

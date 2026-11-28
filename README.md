@@ -8,7 +8,8 @@ budget is reached, so the phone keeps the last hours of the drive and nothing el
 
 - Loop recording from 480p to 1440p, one file per segment, grouped by year, month and day.
 - Crash lock: a hard jolt marks the clip being written as protected, so the loop skips it until you
-  clear the protection in the library.
+  clear the protection in the library. A test screen lets you shake the phone and watch the jolt
+  against the threshold before a drive.
 - Storage: a budget in GB, plus "destroy after", from one hour to 365 days. Recording stops with a
   warning when the phone drops below 500 MB free.
 - Car start: recording begins on its own when a Bluetooth car device connects, when the phone

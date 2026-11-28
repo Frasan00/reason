@@ -99,6 +99,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get crashHigh => 'Hoch';
 
   @override
+  String get testSensitivity => 'Empfindlichkeit testen';
+
+  @override
+  String get testSensitivityBody =>
+      'Schüttle oder klopfe auf das Telefon, wie es im Auto liegt. Der Balken zeigt den Stoß gerade, die rote Linie ist die Schwelle.';
+
+  @override
+  String testThreshold(String g) {
+    return 'Zählt ab $g g';
+  }
+
+  @override
+  String testHits(int count) {
+    return 'Stöße, die eine Aufnahme schützen würden: $count';
+  }
+
+  @override
+  String get testOncePerMinute =>
+      'Eine Aufnahme wird höchstens einmal pro Minute geschützt, mehrere schnelle Stöße schützen also eine einzige Aufnahme.';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
   String get carStart => 'Im Auto starten';
 
   @override

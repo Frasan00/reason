@@ -117,9 +117,40 @@ class RecorderException implements Exception {
   String toString() => '$code: $message';
 }
 
+@immutable
+class JoltSample {
+  const JoltSample({
+    required this.joltMps2,
+    required this.thresholdMps2,
+    required this.counted,
+    required this.hits,
+  });
+
+  factory JoltSample.fromMap(Map<Object?, Object?> map) {
+    double value(Object? raw) => raw is num ? raw.toDouble() : 0;
+    return JoltSample(
+      joltMps2: value(map['jolt']),
+      thresholdMps2: value(map['threshold']),
+      counted: map['counted'] == true,
+      hits: map['hits'] is num ? (map['hits'] as num).toInt() : 0,
+    );
+  }
+
+  static const gravity = 9.80665;
+
+  final double joltMps2;
+  final double thresholdMps2;
+  final bool counted;
+  final int hits;
+
+  double get joltG => joltMps2 / gravity;
+  double get thresholdG => thresholdMps2 / gravity;
+}
+
 class RecorderController extends ChangeNotifier {
   static const _channel = MethodChannel('reason/recorder');
   static const _events = EventChannel('reason/recorder_events');
+  static const _testEvents = EventChannel('reason/crash_test_events');
 
   RecorderStatus _status = RecorderStatus.idle;
   StreamSubscription<dynamic>? _subscription;
@@ -222,6 +253,24 @@ class RecorderController extends ChangeNotifier {
 
   Future<void> applyRetention(int minutes) async {
     await _invoke('applyRetention', {'minutes': minutes});
+  }
+
+  /// Live jolts from the same detector the recorder uses, in m/s².
+  Stream<JoltSample> get joltSamples => _testEvents
+      .receiveBroadcastStream()
+      .where((event) => event is Map)
+      .map((event) => JoltSample.fromMap(event as Map<Object?, Object?>));
+
+  Future<void> startSensitivityTest(CrashSensitivity sensitivity) async {
+    await _invoke('startSensitivityTest', {'sensitivity': sensitivity.wire});
+  }
+
+  Future<void> stopSensitivityTest() async {
+    try {
+      await _invoke('stopSensitivityTest');
+    } on RecorderException catch (error) {
+      debugPrint('Could not stop the sensor test: ${error.message}');
+    }
   }
 
   Future<List<String>> getTimeZones() async {

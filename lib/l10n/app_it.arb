@@ -29,6 +29,12 @@
   "crashLow": "Bassa",
   "crashNormal": "Normale",
   "crashHigh": "Alta",
+  "testSensitivity": "Prova la sensibilità",
+  "testSensitivityBody": "Scuoti o batti il telefono come sta in auto. La barra mostra l'urto in questo momento, la linea rossa è la soglia.",
+  "testThreshold": "Conta oltre {g} g",
+  "testHits": "Colpi che proteggerebbero una clip: {count}",
+  "testOncePerMinute": "Una clip viene protetta al massimo una volta al minuto, quindi più colpi ravvicinati proteggono una sola clip.",
+  "close": "Chiudi",
   "carStart": "Avvio in auto",
   "carStartDetail": "Registra da sola quando compare un segnale qui sotto, a volte con una notifica da toccare",
   "carBluetooth": "Bluetooth dell'auto",
@@ -134,5 +140,19 @@
       }
     }
   },
-  "crashSensitivityInfo": "Un urto forte segna come protetta la clip in corso, così il loop la conserva"
+  "crashSensitivityInfo": "Un urto forte segna come protetta la clip in corso, così il loop la conserva",
+  "@testThreshold": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      }
+    }
+  },
+  "@testHits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

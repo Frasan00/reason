@@ -98,6 +98,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crashHigh => 'High';
 
   @override
+  String get testSensitivity => 'Test the sensitivity';
+
+  @override
+  String get testSensitivityBody =>
+      'Shake or tap the phone the way it sits in the car. The bar shows the jolt right now, the red line is the threshold.';
+
+  @override
+  String testThreshold(String g) {
+    return 'Counts above $g g';
+  }
+
+  @override
+  String testHits(int count) {
+    return 'Hits that would protect a clip: $count';
+  }
+
+  @override
+  String get testOncePerMinute =>
+      'A clip is protected at most once a minute, so several quick jolts still protect one clip.';
+
+  @override
+  String get close => 'Close';
+
+  @override
   String get carStart => 'Start in the car';
 
   @override

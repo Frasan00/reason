@@ -57,4 +57,14 @@ class CrashDetectorTest {
 
         assertFalse(detector.onSample(0f, 0f, g + 5f, 20L))
     }
+
+    @Test
+    fun `reports the impact signal behind the decision`() {
+        val detector = CrashDetector(thresholdMps2 = 9.8f)
+        detector.onSample(0f, 0f, 9.81f, 0)
+        detector.onSample(0f, 0f, 9.81f, 10)
+        assertTrue(detector.lastJoltMps2 < 0.5f)
+        detector.onSample(0f, 0f, 40f, 20)
+        assertTrue(detector.lastJoltMps2 > 9.8f)
+    }
 }

@@ -29,6 +29,12 @@
   "crashLow": "Faible",
   "crashNormal": "Normale",
   "crashHigh": "Élevée",
+  "testSensitivity": "Tester la sensibilité",
+  "testSensitivityBody": "Secoue ou tapote le téléphone comme il est posé dans la voiture. La barre montre le choc en direct, la ligne rouge est le seuil.",
+  "testThreshold": "Compte au-delà de {g} g",
+  "testHits": "Coups qui protégeraient un clip : {count}",
+  "testOncePerMinute": "Un clip est protégé une fois par minute au maximum, donc plusieurs chocs rapprochés protègent un seul clip.",
+  "close": "Fermer",
   "carStart": "Démarrer en voiture",
   "carStartDetail": "Enregistre toute seule quand un signal ci-dessous apparaît, parfois avec une notification à toucher",
   "carBluetooth": "Bluetooth de la voiture",
@@ -131,6 +137,20 @@
         "type": "int"
       },
       "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@testThreshold": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      }
+    }
+  },
+  "@testHits": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

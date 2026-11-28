@@ -29,6 +29,12 @@
   "crashLow": "Niedrig",
   "crashNormal": "Normal",
   "crashHigh": "Hoch",
+  "testSensitivity": "Empfindlichkeit testen",
+  "testSensitivityBody": "Schüttle oder klopfe auf das Telefon, wie es im Auto liegt. Der Balken zeigt den Stoß gerade, die rote Linie ist die Schwelle.",
+  "testThreshold": "Zählt ab {g} g",
+  "testHits": "Stöße, die eine Aufnahme schützen würden: {count}",
+  "testOncePerMinute": "Eine Aufnahme wird höchstens einmal pro Minute geschützt, mehrere schnelle Stöße schützen also eine einzige Aufnahme.",
+  "close": "Schließen",
   "carStart": "Im Auto starten",
   "carStartDetail": "Nimmt von selbst auf, sobald ein Signal unten erscheint, manchmal per Benachrichtigung zum Antippen",
   "carBluetooth": "Bluetooth im Auto",
@@ -131,6 +137,20 @@
         "type": "int"
       },
       "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@testThreshold": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      }
+    }
+  },
+  "@testHits": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

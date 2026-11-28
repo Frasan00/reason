@@ -278,6 +278,42 @@ abstract class AppLocalizations {
   /// **'High'**
   String get crashHigh;
 
+  /// No description provided for @testSensitivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the sensitivity'**
+  String get testSensitivity;
+
+  /// No description provided for @testSensitivityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shake or tap the phone the way it sits in the car. The bar shows the jolt right now, the red line is the threshold.'**
+  String get testSensitivityBody;
+
+  /// No description provided for @testThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts above {g} g'**
+  String testThreshold(String g);
+
+  /// No description provided for @testHits.
+  ///
+  /// In en, this message translates to:
+  /// **'Hits that would protect a clip: {count}'**
+  String testHits(int count);
+
+  /// No description provided for @testOncePerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip is protected at most once a minute, so several quick jolts still protect one clip.'**
+  String get testOncePerMinute;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
   /// No description provided for @carStart.
   ///
   /// In en, this message translates to:
