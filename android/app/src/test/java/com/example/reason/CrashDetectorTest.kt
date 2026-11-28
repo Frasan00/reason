@@ -67,4 +67,13 @@ class CrashDetectorTest {
         detector.onSample(0f, 0f, 40f, 20)
         assertTrue(detector.lastJoltMps2 > 9.8f)
     }
+
+    @Test
+    fun `a zero window counts every hit`() {
+        val detector = CrashDetector(thresholdMps2 = 9.8f, lockWindowMs = 0L)
+        detector.onSample(0f, 0f, 9.81f, 0)
+        assertTrue(detector.onSample(0f, 0f, 40f, 10))
+        assertTrue(detector.onSample(0f, 0f, 40f, 20))
+        assertTrue(detector.onSample(0f, 0f, 40f, 30))
+    }
 }

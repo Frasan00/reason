@@ -33,7 +33,7 @@
   "testSensitivityBody": "Agita o golpea el teléfono como va en el coche. La barra muestra el golpe en este momento y la línea roja es el umbral.",
   "testThreshold": "Cuenta por encima de {g} g",
   "testHits": "Golpes que protegerían un clip: {count}",
-  "testOncePerMinute": "Un clip se protege como mucho una vez por minuto, así que varios golpes seguidos protegen un solo clip.",
+  "testOncePerMinute": "Mientras grabas, un clip se protege como mucho una vez por minuto, así que varios golpes seguidos protegen un solo clip.",
   "close": "Cerrar",
   "carStart": "Iniciar en el coche",
   "carStartDetail": "Graba sola cuando aparece una señal de abajo, a veces con una notificación que tocar",

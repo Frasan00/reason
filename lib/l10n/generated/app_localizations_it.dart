@@ -116,7 +116,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get testOncePerMinute =>
-      'Una clip viene protetta al massimo una volta al minuto, quindi più colpi ravvicinati proteggono una sola clip.';
+      'Durante la registrazione una clip viene protetta al massimo una volta al minuto, quindi più colpi di fila proteggono una sola clip.';
 
   @override
   String get close => 'Chiudi';

@@ -33,7 +33,7 @@
   "testSensitivityBody": "Shake or tap the phone the way it sits in the car. The bar shows the jolt right now, the red line is the threshold.",
   "testThreshold": "Counts above {g} g",
   "testHits": "Hits that would protect a clip: {count}",
-  "testOncePerMinute": "A clip is protected at most once a minute, so several quick jolts still protect one clip.",
+  "testOncePerMinute": "While recording, a clip is protected at most once a minute, so several jolts in a row still protect one clip.",
   "close": "Close",
   "carStart": "Start in the car",
   "carStartDetail": "Records on its own when a signal below shows up, sometimes with a notification to tap",

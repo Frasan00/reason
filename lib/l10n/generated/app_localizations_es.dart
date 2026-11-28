@@ -116,7 +116,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testOncePerMinute =>
-      'Un clip se protege como mucho una vez por minuto, así que varios golpes seguidos protegen un solo clip.';
+      'Mientras grabas, un clip se protege como mucho una vez por minuto, así que varios golpes seguidos protegen un solo clip.';
 
   @override
   String get close => 'Cerrar';

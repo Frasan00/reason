@@ -134,7 +134,9 @@ class RecorderPlugin(
             call.argument<String>("sensitivity"),
             sensor.maximumRange,
         )
-        testDetector = CrashDetector(testThreshold)
+        // No lock window here: every jolt that crosses the line should count,
+        // otherwise the counter stops at one for the first minute.
+        testDetector = CrashDetector(testThreshold, lockWindowMs = 0L)
         testManager = manager
         testHits = 0
         lastTestEmit = 0L

@@ -117,7 +117,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get testOncePerMinute =>
-      'Eine Aufnahme wird höchstens einmal pro Minute geschützt, mehrere schnelle Stöße schützen also eine einzige Aufnahme.';
+      'Während der Aufnahme wird eine Aufnahme höchstens einmal pro Minute geschützt, mehrere Stöße hintereinander schützen also eine einzige Aufnahme.';
 
   @override
   String get close => 'Schließen';

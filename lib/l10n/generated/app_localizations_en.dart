@@ -116,7 +116,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testOncePerMinute =>
-      'A clip is protected at most once a minute, so several quick jolts still protect one clip.';
+      'While recording, a clip is protected at most once a minute, so several jolts in a row still protect one clip.';
 
   @override
   String get close => 'Close';

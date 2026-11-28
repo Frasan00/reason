@@ -305,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @testOncePerMinute.
   ///
   /// In en, this message translates to:
-  /// **'A clip is protected at most once a minute, so several quick jolts still protect one clip.'**
+  /// **'While recording, a clip is protected at most once a minute, so several jolts in a row still protect one clip.'**
   String get testOncePerMinute;
 
   /// No description provided for @close.
