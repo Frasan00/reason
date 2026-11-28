@@ -57,6 +57,7 @@ class RecorderService : LifecycleService() {
         const val EXTRA_AUDIO = "audio"
         const val EXTRA_STAMP = "stamp"
         const val EXTRA_ZONE = "zone"
+        const val EXTRA_STAMP_POSITION = "stampPosition"
         const val EXTRA_VISIBLE = "activityVisible"
         const val EXTRA_AUTO = "auto"
 
@@ -103,6 +104,7 @@ class RecorderService : LifecycleService() {
     private var audio = false
     private var stamp = false
     private var zone: String? = null
+    private var stampPosition = 8
     private var destroyAfterMinutes = 0
     private var segmentMs = 3 * 60_000L
     private var nextSegmentIndex = 0
@@ -346,6 +348,8 @@ class RecorderService : LifecycleService() {
         audio = intent.getBooleanExtra(EXTRA_AUDIO, false)
         stamp = intent.getBooleanExtra(EXTRA_STAMP, false)
         zone = intent.getStringExtra(EXTRA_ZONE)
+        stampPosition = intent.getIntExtra(EXTRA_STAMP_POSITION, 8)
+            .takeIf { it in 0..8 } ?: 8
         destroyAfterMinutes = intent.getIntExtra(
             EXTRA_DESTROY_AFTER_MINUTES,
             0,
@@ -692,6 +696,7 @@ class RecorderService : LifecycleService() {
         audio = audio,
         stamp = stamp,
         zone = zone,
+        stampPosition = stampPosition,
     )
 
     private fun resolutionFor(intent: Intent): String {

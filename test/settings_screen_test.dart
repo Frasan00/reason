@@ -136,6 +136,8 @@ void main() {
     await tester.tap(find.byType(Switch).at(1));
     await tester.pumpAndSettle();
 
+    await tester.drag(find.byType(ListView).first, const Offset(0, -260));
+    await tester.pumpAndSettle();
     expect(find.text('Time zone'), findsOneWidget);
     expect(find.text('System'), findsWidgets);
 
@@ -190,5 +192,21 @@ void main() {
     await tester.tap(find.text('M').first);
     await tester.pumpAndSettle();
     expect(saved?.carDays, Settings.everyDay & ~1);
+  });
+
+  testWidgets('the stamp position can be moved to any of nine cells', (
+    tester,
+  ) async {
+    Settings? saved;
+    await tester.pumpWidget(
+      settingsApp(Settings.defaults, onChanged: (next) => saved = next),
+    );
+    await tester.tap(find.byType(Switch).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Position'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('stamp-position-0')));
+    await tester.pumpAndSettle();
+    expect(saved?.stampPosition, 0);
   });
 }

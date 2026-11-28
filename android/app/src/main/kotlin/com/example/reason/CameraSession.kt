@@ -45,6 +45,7 @@ class CameraSession(
         val audio: Boolean = false,
         val stamp: Boolean = false,
         val zone: String? = null,
+        val stampPosition: Int = 8,
     )
 
     private var provider: ProcessCameraProvider? = null
@@ -185,6 +186,7 @@ class CameraSession(
                         video?.height ?: 0,
                         frame.rotationDegrees,
                         frame.isMirroring,
+                        config.stampPosition,
                         debug = if (loggedStampFrame) stampGeometry else null,
                     )
                     true

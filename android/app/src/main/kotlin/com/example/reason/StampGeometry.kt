@@ -19,16 +19,14 @@ object StampGeometry {
             return intArrayOf(0, 0, canvasWidth, canvasHeight)
         }
         val canvasAspect = canvasWidth.toFloat() / canvasHeight
-        // A size reported after a 90 degree rotation looks far too narrow for
-        // the buffer; flip it when that clearly fits better.
-        val direct = videoWidth.toFloat() / videoHeight
-        val swapped = videoHeight.toFloat() / videoWidth
-        val videoAspect = if (direct < canvasAspect * 0.5f &&
-            abs(swapped - canvasAspect) < abs(direct - canvasAspect)
-        ) {
-            swapped
+        // The video size can be reported the other way round from the buffer;
+        // compare them in the same orientation.
+        val canvasPortrait = canvasHeight > canvasWidth
+        val videoPortrait = videoHeight > videoWidth
+        val videoAspect = if (canvasPortrait != videoPortrait) {
+            videoHeight.toFloat() / videoWidth
         } else {
-            direct
+            videoWidth.toFloat() / videoHeight
         }
         return if (videoAspect < canvasAspect) {
             // Narrower video: the sides are cropped.

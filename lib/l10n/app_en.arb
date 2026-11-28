@@ -13,6 +13,7 @@
   "segmentLength": "Segment length",
   "burnTimestamp": "Burn in the timestamp",
   "burnTimestampDetail": "Date and time in the corner of every clip",
+  "stampPosition": "Position",
   "timeZone": "Time zone",
   "timeZoneSystem": "System",
   "timeZoneSearch": "Search a time zone",

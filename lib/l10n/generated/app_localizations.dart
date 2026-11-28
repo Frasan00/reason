@@ -182,6 +182,12 @@ abstract class AppLocalizations {
   /// **'Date and time in the corner of every clip'**
   String get burnTimestampDetail;
 
+  /// No description provided for @stampPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get stampPosition;
+
   /// No description provided for @timeZone.
   ///
   /// In en, this message translates to:

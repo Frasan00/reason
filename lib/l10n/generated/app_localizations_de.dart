@@ -51,6 +51,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Datum und Uhrzeit in der Ecke jeder Aufnahme';
 
   @override
+  String get stampPosition => 'Position';
+
+  @override
   String get timeZone => 'Zeitzone';
 
   @override

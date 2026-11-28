@@ -11,11 +11,12 @@ import java.util.Date
 import kotlin.math.min
 
 /**
- * Paints the date and time into the bottom right of the video.
+ * Paints the date and time into the video.
  *
- * The overlay canvas is in sensor buffer coordinates, while the player shows the
- * buffer rotated by the use case target rotation. The anchor and the counter
- * rotation below put the text in the same corner of what the viewer sees.
+ * The overlay canvas is the buffer the encoder receives. It can be larger than
+ * the video and is rotated later by the use case, so the stamp is placed inside
+ * the visible area, converted back to buffer coordinates, and drawn on a
+ * counter-rotated canvas so the text reads upright where the viewer sees it.
  */
 class TimestampPainter(zoneId: String?) {
     private val format = StampFormat.formatter(zoneId)
@@ -29,6 +30,9 @@ class TimestampPainter(zoneId: String?) {
     }
     private val box = RectF()
 
+    /**
+     * @param position 0..8, row by row from the top left, as the viewer sees it.
+     */
     fun draw(
         canvas: Canvas,
         size: Size,
@@ -37,15 +41,13 @@ class TimestampPainter(zoneId: String?) {
         videoHeight: Int,
         rotationDegrees: Int,
         mirrored: Boolean,
+        position: Int,
         debug: String? = null,
     ) {
         today.time = System.currentTimeMillis()
         val text = format.format(today)
         val rotation = ((rotationDegrees % 360) + 360) % 360
-        val upright = rotation == 90 || rotation == 270
-        // The buffer is larger than the video and has a different shape, so the
-        // recorded area is a centred crop of it. Use the video size when it is
-        // known, then the frame crop, then the whole buffer.
+
         val visible = when {
             videoWidth > 0 && videoHeight > 0 -> {
                 val area = StampGeometry.visible(
@@ -60,60 +62,68 @@ class TimestampPainter(zoneId: String?) {
             crop.width() > 0 && crop.height() > 0 -> crop
             else -> Rect(0, 0, size.width, size.height)
         }
-        val frameWidth = if (upright) visible.height() else visible.width()
-        val frameHeight = if (upright) visible.width() else visible.height()
-        val shortest = min(frameWidth, frameHeight).toFloat()
+        val visibleWidth = visible.width()
+        val visibleHeight = visible.height()
+        val finalWidth = StampAnchor.finalWidth(visibleWidth, visibleHeight, rotation)
+        val finalHeight = StampAnchor.finalHeight(visibleWidth, visibleHeight, rotation)
+        val shortest = min(finalWidth, finalHeight).toFloat()
 
         paint.textSize = shortest * 0.045f
-        paint.textAlign = if (mirrored) Paint.Align.LEFT else Paint.Align.RIGHT
-        val padding = shortest * 0.015f
+        val padding = shortest * 0.012f
         val margin = shortest * 0.03f
         val width = paint.measureText(text)
         val metrics = paint.fontMetrics
-        val boxWidth = width + padding * 2
-        val boxHeight = (metrics.descent - metrics.ascent) + padding * 2
 
-        val anchorX: Float
-        val anchorY: Float
-        when (rotation) {
-            90 -> {
-                // Bottom right of the rotated video is the top right of the crop.
-                anchorX = visible.right.toFloat()
-                anchorY = visible.top.toFloat()
-            }
-
-            180 -> {
-                anchorX = visible.left.toFloat()
-                anchorY = visible.top.toFloat()
-            }
-
-            270 -> {
-                anchorX = visible.left.toFloat()
-                anchorY = visible.bottom.toFloat()
-            }
-
-            else -> {
-                anchorX = visible.right.toFloat()
-                anchorY = visible.bottom.toFloat()
-            }
+        val cell = position.coerceIn(0, 8)
+        val row = cell / 3
+        val column = if (mirrored) 2 - cell % 3 else cell % 3
+        paint.textAlign = when (column) {
+            0 -> Paint.Align.LEFT
+            1 -> Paint.Align.CENTER
+            else -> Paint.Align.RIGHT
+        }
+        val fx = when (column) {
+            0 -> margin
+            1 -> finalWidth / 2f
+            else -> finalWidth - margin
+        }
+        val fy = when (row) {
+            0 -> margin - metrics.ascent
+            1 -> finalHeight / 2f - (metrics.ascent + metrics.descent) / 2f
+            else -> finalHeight - margin - metrics.descent
         }
 
+        val anchor = StampAnchor.bufferPoint(
+            visible.left,
+            visible.top,
+            visibleWidth,
+            visibleHeight,
+            rotation,
+            fx,
+            fy,
+        )
+        if (anchor == null) return
+
         canvas.save()
-        canvas.translate(anchorX, anchorY)
+        canvas.translate(anchor.first, anchor.second)
         canvas.rotate(-rotation.toFloat())
         if (mirrored) canvas.scale(-1f, 1f)
-        // In this frame the visible bottom right corner sits at the origin and the
-        // content of the video extends towards negative x and y.
-        val textX = if (mirrored) margin else -margin
-        val baseline = -margin - metrics.descent
+
+        // Local coordinates now run the way the viewer sees the video, and the
+        // point we translated to is where the baseline sits.
+        val left = when (column) {
+            0 -> -padding
+            1 -> -width / 2f - padding
+            else -> -width - padding
+        }
         box.set(
-            if (mirrored) textX - padding else textX - boxWidth + padding,
-            baseline + metrics.ascent - padding,
-            if (mirrored) textX + boxWidth - padding else textX + padding,
-            baseline + metrics.descent + padding,
+            left,
+            metrics.ascent - padding,
+            left + width + padding * 2,
+            metrics.descent + padding,
         )
         canvas.drawRoundRect(box, padding, padding, boxPaint)
-        canvas.drawText(text, textX, baseline, paint)
+        canvas.drawText(text, 0f, 0f, paint)
         canvas.restore()
 
         if (debug != null) {

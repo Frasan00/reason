@@ -64,6 +64,7 @@ class RecorderPlugin(
     private var carAudio = false
     private var carStamp = false
     private var carZone: String? = null
+    private var carStampPosition = 8
     private var carDays = Schedule.EVERY_DAY
     private var activityVisible = false
     private var testDetector: CrashDetector? = null
@@ -296,6 +297,8 @@ class RecorderPlugin(
         val audio = call.argument<Boolean>("audio") ?: false
         val stamp = call.argument<Boolean>("stamp") ?: false
         val zone = call.argument<String>("zone")
+        val stampPosition =
+            (call.argument<Any>("stampPosition") as? Number)?.toInt() ?: 8
         if (camera == null || camera !in CAMERA_VALUES ||
             resolution == null || resolution !in RESOLUTION_VALUES ||
             segmentMinutes !in 1..60 || budgetBytes <= 0 ||
@@ -326,6 +329,7 @@ class RecorderPlugin(
                 putExtra(RecorderService.EXTRA_AUDIO, audio)
                 putExtra(RecorderService.EXTRA_STAMP, stamp)
                 putExtra(RecorderService.EXTRA_ZONE, zone)
+                putExtra(RecorderService.EXTRA_STAMP_POSITION, stampPosition)
                 putExtra(
                     RecorderService.EXTRA_DESTROY_AFTER_MINUTES,
                     destroyAfterMinutes,
@@ -493,6 +497,8 @@ class RecorderPlugin(
         carAudio = call.argument<Boolean>("audio") ?: false
         carStamp = call.argument<Boolean>("stamp") ?: false
         carZone = call.argument<String>("zone")
+        carStampPosition = (call.argument<Any>("stampPosition") as? Number)
+            ?.toInt() ?: 8
         carDays = (call.argument<Any>("days") as? Number)?.toInt()
             ?.takeIf { it in 1..0x7F } ?: Schedule.EVERY_DAY
         carSignals = CarDetector.Signals(
@@ -552,6 +558,7 @@ class RecorderPlugin(
             .putExtra(RecorderService.EXTRA_AUDIO, carAudio)
             .putExtra(RecorderService.EXTRA_STAMP, carStamp)
             .putExtra(RecorderService.EXTRA_ZONE, carZone)
+            .putExtra(RecorderService.EXTRA_STAMP_POSITION, carStampPosition)
             .putExtra(
                 RecorderService.EXTRA_DESTROY_AFTER_MINUTES,
                 carDestroyAfterMinutes,

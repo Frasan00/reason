@@ -4,6 +4,13 @@ Every release gets a section here, however small the change. The release workflo
 that matches the tag, and fails the build if it is missing or empty, so a release cannot ship without
 one.
 
+## 0.1.9
+
+- The stamp can sit in any of nine cells of the frame, picked from a grid in Settings, so a phone
+  that reports an unusual buffer can still be set up by eye.
+- Fixed the visible video area being worked out in the wrong orientation, which pushed the stamp
+  outside the frame on a portrait phone.
+
 ## 0.1.8
 
 - The sensitivity test shows the live jolt against the threshold; the hit counter is gone.

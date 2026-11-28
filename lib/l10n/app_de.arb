@@ -13,6 +13,7 @@
   "segmentLength": "Segmentlänge",
   "burnTimestamp": "Datum und Uhrzeit einbrennen",
   "burnTimestampDetail": "Datum und Uhrzeit in der Ecke jeder Aufnahme",
+  "stampPosition": "Position",
   "timeZone": "Zeitzone",
   "timeZoneSystem": "System",
   "timeZoneSearch": "Zeitzone suchen",

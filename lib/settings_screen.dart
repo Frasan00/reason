@@ -239,6 +239,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         if (_draft.burnTimestamp)
           _SettingRow(
+            label: l10n.stampPosition,
+            child: _PositionChoice(
+              value: _draft.stampPosition,
+              onChanged: (position) =>
+                  _change(_draft.copyWith(stampPosition: position)),
+            ),
+          ),
+        if (_draft.burnTimestamp)
+          _SettingRow(
             label: l10n.timeZone,
             child: Row(
               children: [
@@ -1036,6 +1045,63 @@ class _TimeZoneDialogState extends State<_TimeZoneDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
+      ],
+    );
+  }
+}
+
+/// Nine cells: where in the frame the stamp sits, as the viewer sees it.
+class _PositionChoice extends StatelessWidget {
+  const _PositionChoice({required this.value, required this.onChanged});
+
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var row = 0; row < 3; row++)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var column = 0; column < 3; column++)
+                Semantics(
+                  button: true,
+                  selected: value == row * 3 + column,
+                  child: GestureDetector(
+                    key: ValueKey('stamp-position-${row * 3 + column}'),
+                    onTap: () => onChanged(row * 3 + column),
+                    child: Container(
+                      width: 44,
+                      height: 32,
+                      margin: const EdgeInsets.only(right: 4, bottom: 4),
+                      decoration: BoxDecoration(
+                        color: value == row * 3 + column
+                            ? const Color(0x1FFFFFFF)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0x1FFFFFFF)),
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: value == row * 3 + column
+                                ? theme.colorScheme.primary
+                                : Colors.transparent,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
       ],
     );
   }

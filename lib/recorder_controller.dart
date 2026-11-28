@@ -256,6 +256,7 @@ class RecorderController extends ChangeNotifier {
       'audio': settings.audio,
       'stamp': settings.burnTimestamp,
       'zone': settings.timeZone,
+      'stampPosition': settings.stampPosition,
     });
   }
 
@@ -275,6 +276,7 @@ class RecorderController extends ChangeNotifier {
       'audio': settings.audio,
       'stamp': settings.burnTimestamp,
       'zone': settings.timeZone,
+      'stampPosition': settings.stampPosition,
       'bluetooth': settings.carBluetooth,
       'motion': settings.carMotion,
       'activity': settings.carActivity,

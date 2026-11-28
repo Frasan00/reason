@@ -127,6 +127,13 @@ void main() {
     expect(restored, settings);
   });
 
+  test('the stamp position defaults to the bottom right and round trips', () {
+    expect(Settings.fromMap({}).stampPosition, 8);
+    final settings = Settings.defaults.copyWith(stampPosition: 0);
+    expect(Settings.fromMap(settings.toMap()).stampPosition, 0);
+    expect(Settings.fromMap({'stampPosition': 12}).stampPosition, 8);
+  });
+
   test('the time zone can go back to the system one', () {
     final settings = Settings.defaults.copyWith(timeZone: 'Europe/Rome');
     expect(settings.copyWith(clearTimeZone: true).timeZone, isNull);

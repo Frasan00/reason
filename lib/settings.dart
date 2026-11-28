@@ -165,6 +165,7 @@ class Settings {
     this.destroyAfterMinutes = 0,
     this.burnTimestamp = false,
     this.timeZone,
+    this.stampPosition = 8,
     this.audio = false,
     this.language = AppLanguage.system,
     this.checkUpdates = true,
@@ -212,6 +213,9 @@ class Settings {
   final int destroyAfterMinutes;
   final bool burnTimestamp;
   final String? timeZone;
+
+  /// 0..8, row by row from the top left, in the viewer's orientation.
+  final int stampPosition;
   final bool audio;
   final AppLanguage language;
   final bool checkUpdates;
@@ -239,6 +243,7 @@ class Settings {
     bool? burnTimestamp,
     String? timeZone,
     bool clearTimeZone = false,
+    int? stampPosition,
     bool? audio,
     AppLanguage? language,
     bool? checkUpdates,
@@ -264,6 +269,7 @@ class Settings {
       destroyAfterMinutes: destroyAfterMinutes ?? this.destroyAfterMinutes,
       burnTimestamp: burnTimestamp ?? this.burnTimestamp,
       timeZone: clearTimeZone ? null : timeZone ?? this.timeZone,
+      stampPosition: stampPosition ?? this.stampPosition,
       audio: audio ?? this.audio,
       language: language ?? this.language,
       checkUpdates: checkUpdates ?? this.checkUpdates,
@@ -306,6 +312,7 @@ class Settings {
     'destroyAfterMinutes': destroyAfterMinutes,
     'burnTimestamp': burnTimestamp,
     'timeZone': timeZone,
+    'stampPosition': stampPosition,
     'audio': audio,
     'language': language.wire,
     'checkUpdates': checkUpdates,
@@ -345,6 +352,7 @@ class Settings {
       ),
       burnTimestamp: map['burnTimestamp'] == true,
       timeZone: stringOf(map['timeZone']),
+      stampPosition: _intInRange(map['stampPosition'], 0, 8, 8),
       audio: map['audio'] == true,
       language: AppLanguage.fromWire(map['language']),
       checkUpdates: map['checkUpdates'] != false,
@@ -373,6 +381,7 @@ class Settings {
         other.destroyAfterMinutes == destroyAfterMinutes &&
         other.burnTimestamp == burnTimestamp &&
         other.timeZone == timeZone &&
+        other.stampPosition == stampPosition &&
         other.audio == audio &&
         other.language == language &&
         other.checkUpdates == checkUpdates &&
@@ -399,6 +408,7 @@ class Settings {
     destroyAfterMinutes,
     burnTimestamp,
     timeZone,
+    stampPosition,
     audio,
     language,
     checkUpdates,
@@ -441,6 +451,7 @@ class SettingsStore {
     );
     await _preferences.setBool('burnTimestamp', settings.burnTimestamp);
     await _preferences.setString('timeZone', settings.timeZone ?? '');
+    await _preferences.setInt('stampPosition', settings.stampPosition);
     await _preferences.setBool('audio', settings.audio);
     await _preferences.setString('language', settings.language.wire);
     await _preferences.setBool('checkUpdates', settings.checkUpdates);

@@ -13,6 +13,7 @@
   "segmentLength": "Durata segmenti",
   "burnTimestamp": "Data e ora nel video",
   "burnTimestampDetail": "Data e ora nell'angolo di ogni clip",
+  "stampPosition": "Posizione",
   "timeZone": "Fuso orario",
   "timeZoneSystem": "Sistema",
   "timeZoneSearch": "Cerca un fuso orario",

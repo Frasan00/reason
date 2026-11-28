@@ -50,6 +50,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get burnTimestampDetail => 'Date and time in the corner of every clip';
 
   @override
+  String get stampPosition => 'Position';
+
+  @override
   String get timeZone => 'Time zone';
 
   @override
