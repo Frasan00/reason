@@ -94,6 +94,28 @@ jobs:
       - name: Test
         run: flutter test
 
+      # Every release needs its own brief in CHANGELOG.md; without one the job
+      # stops before publishing anything.
+      - name: Take the changelog brief
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+        run: |
+          python3 - <<'PY' > release-notes.md
+          import os, re, sys
+          name = os.environ["NAME"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          match = re.search(rf"^##\s+{re.escape(name)}\b.*$", text, re.M)
+          if match is None:
+              sys.exit(f"CHANGELOG.md has no section for {name}")
+          rest = text[match.end():]
+          following = re.search(r"^##\s+", rest, re.M)
+          body = rest[: following.start() if following else len(rest)].strip()
+          if not body:
+              sys.exit(f"The CHANGELOG.md section for {name} is empty")
+          print(body)
+          PY
+          cat release-notes.md
+
       - name: Build the release APK
         env:
           NAME: ${{ steps.version.outputs.name }}
@@ -116,7 +138,7 @@ jobs:
         with:
           name: reason ${{ steps.version.outputs.name }}
           prerelease: ${{ contains(github.ref_name, '-') }}
-          generate_release_notes: true
+          body_path: release-notes.md
           fail_on_unmatched_files: true
           files: |
             build/app/outputs/flutter-apk/reason-${{ steps.version.outputs.name }}.apk
