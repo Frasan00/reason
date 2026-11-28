@@ -43,6 +43,7 @@ void main() {
             onJoltSamples: () => const Stream<JoltSample>.empty(),
             onStartSensitivityTest: (_) async {},
             onStopSensitivityTest: () async {},
+            onCheckUpdates: (_) async {},
           ),
         ),
       );

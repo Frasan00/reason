@@ -67,6 +67,20 @@
   "unitDays": "Giorni",
   "language": "Lingua",
   "languageSystem": "Sistema",
+  "checkUpdates": "Controlla gli aggiornamenti",
+  "checkUpdatesDetail": "Una volta al giorno all'apertura",
+  "autoDownloadUpdates": "Scarica gli aggiornamenti da solo",
+  "autoDownloadDetail": "L'installazione chiede comunque un tocco",
+  "checkNow": "Controlla ora",
+  "upToDate": "reason è aggiornata",
+  "updateAvailable": "La versione {version} è disponibile",
+  "updateReady": "La versione {version} è pronta da installare",
+  "updateDownloading": "Scarico la versione {version}",
+  "updateDownloadAndInstall": "Scarica e installa",
+  "updateInstall": "Installa",
+  "updateFailed": "Non è stato possibile scaricare l'aggiornamento",
+  "updateInstallBlocked": "Consenti a reason di installare app, poi riprova",
+  "errorNoSensor": "Questo telefono non ha un sensore di movimento",
   "batteryOptimization": "Ottimizzazione batteria",
   "batteryExempt": "Esente",
   "batteryNotExempt": "Non esente",
@@ -141,17 +155,24 @@
     }
   },
   "crashSensitivityInfo": "Un urto forte segna come protetta la clip in corso, così il loop la conserva",
-  "@testThreshold": {
+  "@updateAvailable": {
     "placeholders": {
-      "g": {
+      "version": {
         "type": "String"
       }
     }
   },
-  "@testHits": {
+  "@updateReady": {
     "placeholders": {
-      "count": {
-        "type": "int"
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
       }
     }
   }

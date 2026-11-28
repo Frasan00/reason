@@ -105,12 +105,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scuoti o batti il telefono come sta in auto. La barra mostra l\'urto in questo momento, la linea rossa è la soglia.';
 
   @override
-  String testThreshold(String g) {
+  String testThreshold(Object g) {
     return 'Conta oltre $g g';
   }
 
   @override
-  String testHits(int count) {
+  String testHits(Object count) {
     return 'Colpi che proteggerebbero una clip: $count';
   }
 
@@ -221,6 +221,55 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get languageSystem => 'Sistema';
+
+  @override
+  String get checkUpdates => 'Controlla gli aggiornamenti';
+
+  @override
+  String get checkUpdatesDetail => 'Una volta al giorno all\'apertura';
+
+  @override
+  String get autoDownloadUpdates => 'Scarica gli aggiornamenti da solo';
+
+  @override
+  String get autoDownloadDetail => 'L\'installazione chiede comunque un tocco';
+
+  @override
+  String get checkNow => 'Controlla ora';
+
+  @override
+  String get upToDate => 'reason è aggiornata';
+
+  @override
+  String updateAvailable(String version) {
+    return 'La versione $version è disponibile';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'La versione $version è pronta da installare';
+  }
+
+  @override
+  String updateDownloading(String version) {
+    return 'Scarico la versione $version';
+  }
+
+  @override
+  String get updateDownloadAndInstall => 'Scarica e installa';
+
+  @override
+  String get updateInstall => 'Installa';
+
+  @override
+  String get updateFailed => 'Non è stato possibile scaricare l\'aggiornamento';
+
+  @override
+  String get updateInstallBlocked =>
+      'Consenti a reason di installare app, poi riprova';
+
+  @override
+  String get errorNoSensor => 'Questo telefono non ha un sensore di movimento';
 
   @override
   String get batteryOptimization => 'Ottimizzazione batteria';

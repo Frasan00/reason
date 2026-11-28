@@ -19,6 +19,8 @@ budget is reached, so the phone keeps the last hours of the drive and nothing el
 - Optional microphone audio, off until you turn it on.
 - Clips can live in a folder you pick, not only in app storage.
 - Library: play, share, delete, clear protection.
+- Updates: checks GitHub once a day when the app opens, or on demand, and can download the new APK
+  by itself. The install still needs one tap, which Android requires.
 - English, Italiano, Français, Español, Deutsch.
 
 ## Install

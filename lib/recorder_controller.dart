@@ -118,6 +118,34 @@ class RecorderException implements Exception {
 }
 
 @immutable
+class UpdateInfo {
+  const UpdateInfo({
+    required this.versionName,
+    required this.versionCode,
+    required this.apkUrl,
+    this.checksumUrl,
+  });
+
+  factory UpdateInfo.fromMap(Map<Object?, Object?> map) => UpdateInfo(
+    versionName: map['versionName'] is String
+        ? map['versionName'] as String
+        : '',
+    versionCode: map['versionCode'] is num
+        ? (map['versionCode'] as num).toInt()
+        : 0,
+    apkUrl: map['apkUrl'] is String ? map['apkUrl'] as String : '',
+    checksumUrl: map['checksumUrl'] is String
+        ? map['checksumUrl'] as String
+        : null,
+  );
+
+  final String versionName;
+  final int versionCode;
+  final String apkUrl;
+  final String? checksumUrl;
+}
+
+@immutable
 class JoltSample {
   const JoltSample({
     required this.joltMps2,
@@ -271,6 +299,26 @@ class RecorderController extends ChangeNotifier {
     } on RecorderException catch (error) {
       debugPrint('Could not stop the sensor test: ${error.message}');
     }
+  }
+
+  Future<UpdateInfo?> checkForUpdate() async {
+    final raw = await _invoke('checkForUpdate');
+    if (raw is! Map) return null;
+    final info = UpdateInfo.fromMap(Map<Object?, Object?>.from(raw));
+    return info.apkUrl.isEmpty ? null : info;
+  }
+
+  Future<String> downloadUpdate(UpdateInfo info) async {
+    final raw = await _invoke('downloadUpdate', {
+      'versionName': info.versionName,
+      'apkUrl': info.apkUrl,
+      'checksumUrl': info.checksumUrl,
+    });
+    return raw is String ? raw : '';
+  }
+
+  Future<void> installUpdate(String path) async {
+    await _invoke('installUpdate', {'path': path});
   }
 
   Future<List<String>> getTimeZones() async {

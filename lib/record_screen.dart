@@ -10,6 +10,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'recorder_controller.dart';
 import 'settings.dart';
 import 'settings_screen.dart';
+import 'updates.dart';
 
 String warningText(AppLocalizations l10n, String? warning) => switch (warning) {
   'low_storage' => l10n.warningLowStorage,
@@ -131,6 +132,14 @@ class _RecordScreenState extends State<RecordScreen>
         _snack(l10n.notificationsOff);
       }
       unawaited(_maybeAskBattery());
+      unawaited(
+        checkForUpdates(
+          context,
+          recorder: widget.recorder,
+          settings: widget.settings,
+          manual: false,
+        ),
+      );
     } on RecorderException catch (error) {
       _snack(error.text(l10n));
     } catch (_) {
@@ -242,6 +251,12 @@ class _RecordScreenState extends State<RecordScreen>
           onJoltSamples: () => widget.recorder.joltSamples,
           onStartSensitivityTest: widget.recorder.startSensitivityTest,
           onStopSensitivityTest: widget.recorder.stopSensitivityTest,
+          onCheckUpdates: (context) => checkForUpdates(
+            context,
+            recorder: widget.recorder,
+            settings: widget.settings,
+            manual: true,
+          ),
         ),
       ),
     );

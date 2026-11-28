@@ -166,6 +166,9 @@ class Settings {
     this.timeZone,
     this.audio = false,
     this.language = AppLanguage.system,
+    this.checkUpdates = true,
+    this.autoDownloadUpdates = false,
+    this.lastUpdateCheckMs = 0,
     this.storageUri,
     this.storageLabel,
     this.batteryPromptShown = false,
@@ -206,6 +209,9 @@ class Settings {
   final String? timeZone;
   final bool audio;
   final AppLanguage language;
+  final bool checkUpdates;
+  final bool autoDownloadUpdates;
+  final int lastUpdateCheckMs;
   final String? storageUri;
   final String? storageLabel;
   final bool batteryPromptShown;
@@ -229,6 +235,9 @@ class Settings {
     bool clearTimeZone = false,
     bool? audio,
     AppLanguage? language,
+    bool? checkUpdates,
+    bool? autoDownloadUpdates,
+    int? lastUpdateCheckMs,
     String? storageUri,
     String? storageLabel,
     bool clearStorage = false,
@@ -250,6 +259,9 @@ class Settings {
       timeZone: clearTimeZone ? null : timeZone ?? this.timeZone,
       audio: audio ?? this.audio,
       language: language ?? this.language,
+      checkUpdates: checkUpdates ?? this.checkUpdates,
+      autoDownloadUpdates: autoDownloadUpdates ?? this.autoDownloadUpdates,
+      lastUpdateCheckMs: lastUpdateCheckMs ?? this.lastUpdateCheckMs,
       storageUri: clearStorage ? null : storageUri ?? this.storageUri,
       storageLabel: clearStorage ? null : storageLabel ?? this.storageLabel,
       batteryPromptShown: batteryPromptShown ?? this.batteryPromptShown,
@@ -288,6 +300,9 @@ class Settings {
     'timeZone': timeZone,
     'audio': audio,
     'language': language.wire,
+    'checkUpdates': checkUpdates,
+    'autoDownloadUpdates': autoDownloadUpdates,
+    'lastUpdateCheckMs': lastUpdateCheckMs,
     'storageUri': storageUri,
     'storageLabel': storageLabel,
     'batteryPromptShown': batteryPromptShown,
@@ -323,6 +338,9 @@ class Settings {
       timeZone: stringOf(map['timeZone']),
       audio: map['audio'] == true,
       language: AppLanguage.fromWire(map['language']),
+      checkUpdates: map['checkUpdates'] != false,
+      autoDownloadUpdates: map['autoDownloadUpdates'] == true,
+      lastUpdateCheckMs: _intInRange(map['lastUpdateCheckMs'], 0, 1 << 62, 0),
       storageUri: stringOf(map['storageUri']),
       storageLabel: stringOf(map['storageLabel']),
       batteryPromptShown: map['batteryPromptShown'] == true,
@@ -347,13 +365,16 @@ class Settings {
         other.timeZone == timeZone &&
         other.audio == audio &&
         other.language == language &&
+        other.checkUpdates == checkUpdates &&
+        other.autoDownloadUpdates == autoDownloadUpdates &&
+        other.lastUpdateCheckMs == lastUpdateCheckMs &&
         other.storageUri == storageUri &&
         other.storageLabel == storageLabel &&
         other.batteryPromptShown == batteryPromptShown;
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     resolution,
     segmentMinutes,
     budgetGb,
@@ -369,10 +390,13 @@ class Settings {
     timeZone,
     audio,
     language,
+    checkUpdates,
+    autoDownloadUpdates,
+    lastUpdateCheckMs,
     storageUri,
     storageLabel,
     batteryPromptShown,
-  );
+  ]);
 }
 
 int _intInRange(Object? value, int min, int max, int fallback) {
@@ -407,6 +431,12 @@ class SettingsStore {
     await _preferences.setString('timeZone', settings.timeZone ?? '');
     await _preferences.setBool('audio', settings.audio);
     await _preferences.setString('language', settings.language.wire);
+    await _preferences.setBool('checkUpdates', settings.checkUpdates);
+    await _preferences.setBool(
+      'autoDownloadUpdates',
+      settings.autoDownloadUpdates,
+    );
+    await _preferences.setInt('lastUpdateCheckMs', settings.lastUpdateCheckMs);
     await _preferences.setString('storageUri', settings.storageUri ?? '');
     await _preferences.setString('storageLabel', settings.storageLabel ?? '');
     await _preferences.setBool(

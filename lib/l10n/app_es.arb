@@ -67,6 +67,20 @@
   "unitDays": "Días",
   "language": "Idioma",
   "languageSystem": "Sistema",
+  "checkUpdates": "Buscar actualizaciones",
+  "checkUpdatesDetail": "Una vez al día al abrir la app",
+  "autoDownloadUpdates": "Descargar actualizaciones automáticamente",
+  "autoDownloadDetail": "Instalar sigue pidiendo un toque",
+  "checkNow": "Buscar ahora",
+  "upToDate": "reason está actualizada",
+  "updateAvailable": "La versión {version} está disponible",
+  "updateReady": "La versión {version} está lista para instalar",
+  "updateDownloading": "Descargando la versión {version}",
+  "updateDownloadAndInstall": "Descargar e instalar",
+  "updateInstall": "Instalar",
+  "updateFailed": "No se pudo descargar la actualización",
+  "updateInstallBlocked": "Permite que reason instale apps y vuelve a intentarlo",
+  "errorNoSensor": "Este teléfono no tiene sensor de movimiento",
   "batteryOptimization": "Optimización de batería",
   "batteryExempt": "Exenta",
   "batteryNotExempt": "No exenta",
@@ -141,17 +155,24 @@
       }
     }
   },
-  "@testThreshold": {
+  "@updateAvailable": {
     "placeholders": {
-      "g": {
+      "version": {
         "type": "String"
       }
     }
   },
-  "@testHits": {
+  "@updateReady": {
     "placeholders": {
-      "count": {
-        "type": "int"
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
       }
     }
   }

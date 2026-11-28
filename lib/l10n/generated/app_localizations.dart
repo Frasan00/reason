@@ -294,13 +294,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Counts above {g} g'**
-  String testThreshold(String g);
+  String testThreshold(Object g);
 
   /// No description provided for @testHits.
   ///
   /// In en, this message translates to:
   /// **'Hits that would protect a clip: {count}'**
-  String testHits(int count);
+  String testHits(Object count);
 
   /// No description provided for @testOncePerMinute.
   ///
@@ -505,6 +505,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get languageSystem;
+
+  /// No description provided for @checkUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkUpdates;
+
+  /// No description provided for @checkUpdatesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day when the app opens'**
+  String get checkUpdatesDetail;
+
+  /// No description provided for @autoDownloadUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Download updates automatically'**
+  String get autoDownloadUpdates;
+
+  /// No description provided for @autoDownloadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing still asks for one tap'**
+  String get autoDownloadDetail;
+
+  /// No description provided for @checkNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get checkNow;
+
+  /// No description provided for @upToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'reason is up to date'**
+  String get upToDate;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is ready to install'**
+  String updateReady(String version);
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading version {version}'**
+  String updateDownloading(String version);
+
+  /// No description provided for @updateDownloadAndInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updateDownloadAndInstall;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updateInstall;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the update'**
+  String get updateFailed;
+
+  /// No description provided for @updateInstallBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow reason to install apps, then try again'**
+  String get updateInstallBlocked;
+
+  /// No description provided for @errorNoSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no motion sensor'**
+  String get errorNoSensor;
 
   /// No description provided for @batteryOptimization.
   ///

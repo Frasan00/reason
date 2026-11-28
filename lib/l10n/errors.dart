@@ -13,6 +13,9 @@ extension RecorderErrorText on RecorderException {
     'share_failed' => l10n.errorShareFailed,
     'picker_failed' || 'folder_unavailable' => l10n.errorFolder,
     'picker_busy' => l10n.errorPickerBusy,
+    'install_blocked' => l10n.updateInstallBlocked,
+    'update_failed' => l10n.updateFailed,
+    'no_sensor' || 'sensor_busy' => l10n.errorNoSensor,
     // A native message is English; show the localized fallback instead.
     _ => l10n.errorRecordingFailed,
   };

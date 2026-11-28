@@ -25,6 +25,7 @@ Widget settingsApp(
       onJoltSamples: () => const Stream<JoltSample>.empty(),
       onStartSensitivityTest: (_) async {},
       onStopSensitivityTest: () async {},
+      onCheckUpdates: (_) async {},
     ),
   );
 }
@@ -145,5 +146,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('UTC'), findsNothing);
     expect(find.text('Europe/Rome'), findsOneWidget);
+  });
+
+  testWidgets('the update rows live in the system tab', (tester) async {
+    await tester.pumpWidget(settingsApp(Settings.defaults));
+    final controller = DefaultTabController.of(
+      tester.element(find.byType(TabBarView)),
+    );
+    controller.animateTo(4);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check for updates'), findsOneWidget);
+    expect(find.text('Download updates automatically'), findsOneWidget);
+    expect(find.text('Check now'), findsOneWidget);
+
+    // System tab switches: check for updates, then auto download.
+    expect(
+      tester.widget<Switch>(find.byType(Switch).at(1)).onChanged,
+      isNotNull,
+    );
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch).at(1)).onChanged, isNull);
   });
 }

@@ -106,12 +106,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schüttle oder klopfe auf das Telefon, wie es im Auto liegt. Der Balken zeigt den Stoß gerade, die rote Linie ist die Schwelle.';
 
   @override
-  String testThreshold(String g) {
+  String testThreshold(Object g) {
     return 'Zählt ab $g g';
   }
 
   @override
-  String testHits(int count) {
+  String testHits(Object count) {
     return 'Stöße, die eine Aufnahme schützen würden: $count';
   }
 
@@ -223,6 +223,56 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageSystem => 'System';
+
+  @override
+  String get checkUpdates => 'Nach Updates suchen';
+
+  @override
+  String get checkUpdatesDetail => 'Einmal am Tag beim Öffnen';
+
+  @override
+  String get autoDownloadUpdates => 'Updates automatisch herunterladen';
+
+  @override
+  String get autoDownloadDetail =>
+      'Die Installation braucht weiterhin einen Tipp';
+
+  @override
+  String get checkNow => 'Jetzt suchen';
+
+  @override
+  String get upToDate => 'reason ist aktuell';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version ist verfügbar';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Version $version ist bereit zur Installation';
+  }
+
+  @override
+  String updateDownloading(String version) {
+    return 'Version $version wird geladen';
+  }
+
+  @override
+  String get updateDownloadAndInstall => 'Herunterladen und installieren';
+
+  @override
+  String get updateInstall => 'Installieren';
+
+  @override
+  String get updateFailed => 'Das Update konnte nicht geladen werden';
+
+  @override
+  String get updateInstallBlocked =>
+      'Erlaube reason, Apps zu installieren, und versuche es erneut';
+
+  @override
+  String get errorNoSensor => 'Dieses Telefon hat keinen Bewegungssensor';
 
   @override
   String get batteryOptimization => 'Akku-Optimierung';

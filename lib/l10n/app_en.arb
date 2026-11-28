@@ -67,6 +67,20 @@
   "unitDays": "Days",
   "language": "Language",
   "languageSystem": "System",
+  "checkUpdates": "Check for updates",
+  "checkUpdatesDetail": "Once a day when the app opens",
+  "autoDownloadUpdates": "Download updates automatically",
+  "autoDownloadDetail": "Installing still asks for one tap",
+  "checkNow": "Check now",
+  "upToDate": "reason is up to date",
+  "updateAvailable": "Version {version} is available",
+  "updateReady": "Version {version} is ready to install",
+  "updateDownloading": "Downloading version {version}",
+  "updateDownloadAndInstall": "Download and install",
+  "updateInstall": "Install",
+  "updateFailed": "Could not download the update",
+  "updateInstallBlocked": "Allow reason to install apps, then try again",
+  "errorNoSensor": "This phone has no motion sensor",
   "batteryOptimization": "Battery optimization",
   "batteryExempt": "Exempt",
   "batteryNotExempt": "Not exempt",
@@ -141,17 +155,24 @@
     }
   },
   "crashSensitivityInfo": "A hard jolt marks the clip being recorded as protected, so the loop keeps it",
-  "@testThreshold": {
+  "@updateAvailable": {
     "placeholders": {
-      "g": {
+      "version": {
         "type": "String"
       }
     }
   },
-  "@testHits": {
+  "@updateReady": {
     "placeholders": {
-      "count": {
-        "type": "int"
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
       }
     }
   }

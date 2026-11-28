@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.provider.Settings
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -28,11 +29,14 @@ import androidx.camera.video.Quality
 import androidx.camera.video.Recorder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.documentfile.provider.DocumentFile
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import java.util.concurrent.Executors
 
 class RecorderPlugin(
@@ -202,6 +206,10 @@ class RecorderPlugin(
 
             "pickStorageFolder" -> pickStorageFolder(result)
             "setStorageFolder" -> setStorageFolder(call, result)
+
+            "checkForUpdate" -> checkForUpdate(result)
+            "downloadUpdate" -> downloadUpdate(call, result)
+            "installUpdate" -> installUpdate(call, result)
 
             "applyRetention" -> applyRetention(call, result)
             "startSensitivityTest" -> startSensitivityTest(call, result)
@@ -724,6 +732,107 @@ class RecorderPlugin(
         }
         ClipRepos.storeFolder(context, uri, repo.label)
         result.success(null)
+    }
+
+    private fun installedVersionCode(): Long = runCatching {
+        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageInfo(
+                context.packageName,
+                PackageManager.PackageInfoFlags.of(0),
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }
+        PackageInfoCompat.getLongVersionCode(info)
+    }.getOrDefault(0L)
+
+    private fun checkForUpdate(result: MethodChannel.Result) {
+        io.execute {
+            val update = runCatching { Updater.latest() }.getOrNull()
+            val installed = installedVersionCode()
+            val payload = update
+                ?.takeIf { it.versionCode > installed }
+                ?.let {
+                    mapOf(
+                        "versionName" to it.versionName,
+                        "versionCode" to it.versionCode,
+                        "apkUrl" to it.apkUrl,
+                        "checksumUrl" to it.checksumUrl,
+                    )
+                }
+            mainHandler.post { runCatching { result.success(payload) } }
+        }
+    }
+
+    private fun downloadUpdate(call: MethodCall, result: MethodChannel.Result) {
+        val apkUrl = call.argument<String>("apkUrl")
+        val versionName = call.argument<String>("versionName")
+        if (apkUrl == null || versionName == null) {
+            result.error("invalid_args", "Missing update URL", null)
+            return
+        }
+        val info = UpdateInfo(
+            versionName = versionName,
+            versionCode = Updater.versionCode(versionName),
+            apkUrl = apkUrl,
+            checksumUrl = call.argument<String>("checksumUrl"),
+        )
+        io.execute {
+            val file = runCatching { Updater.download(context, info) }.getOrNull()
+            mainHandler.post {
+                if (file == null) {
+                    result.error("update_failed", "Could not download the update", null)
+                } else {
+                    result.success(file.absolutePath)
+                }
+            }
+        }
+    }
+
+    private fun installUpdate(call: MethodCall, result: MethodChannel.Result) {
+        val path = call.argument<String>("path")
+        val file = path?.let { File(it) }
+        if (file == null || !file.exists()) {
+            result.error("update_failed", "The update file is gone", null)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !context.packageManager.canRequestPackageInstalls()
+        ) {
+            runCatching {
+                activity.startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${context.packageName}"),
+                    ),
+                )
+            }
+            result.error(
+                "install_blocked",
+                "Allow reason to install unknown apps",
+                null,
+            )
+            return
+        }
+        runCatching {
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file,
+            )
+            activity.startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                            Intent.FLAG_ACTIVITY_NEW_TASK,
+                    ),
+            )
+            result.success(null)
+        }.onFailure { error ->
+            result.error("update_failed", error.message, null)
+        }
     }
 
     /** Applies "destroy after" to clips that are already on disk. */

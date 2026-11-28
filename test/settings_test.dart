@@ -87,6 +87,25 @@ void main() {
     expect(settings.autoCar, isFalse);
   });
 
+  test('update preferences survive a round trip', () {
+    final settings = Settings.defaults.copyWith(
+      checkUpdates: false,
+      autoDownloadUpdates: true,
+      lastUpdateCheckMs: 1764000000000,
+    );
+    final restored = Settings.fromMap(settings.toMap());
+    expect(restored.checkUpdates, isFalse);
+    expect(restored.autoDownloadUpdates, isTrue);
+    expect(restored.lastUpdateCheckMs, 1764000000000);
+    expect(restored, settings);
+  });
+
+  test('update checking is on by default and auto download is not', () {
+    expect(Settings.fromMap({}).checkUpdates, isTrue);
+    expect(Settings.fromMap({}).autoDownloadUpdates, isFalse);
+    expect(Settings.fromMap({}).lastUpdateCheckMs, 0);
+  });
+
   test('timestamp and audio survive a round trip', () {
     final settings = Settings.defaults.copyWith(
       burnTimestamp: true,

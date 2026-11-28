@@ -105,12 +105,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shake or tap the phone the way it sits in the car. The bar shows the jolt right now, the red line is the threshold.';
 
   @override
-  String testThreshold(String g) {
+  String testThreshold(Object g) {
     return 'Counts above $g g';
   }
 
   @override
-  String testHits(int count) {
+  String testHits(Object count) {
     return 'Hits that would protect a clip: $count';
   }
 
@@ -221,6 +221,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystem => 'System';
+
+  @override
+  String get checkUpdates => 'Check for updates';
+
+  @override
+  String get checkUpdatesDetail => 'Once a day when the app opens';
+
+  @override
+  String get autoDownloadUpdates => 'Download updates automatically';
+
+  @override
+  String get autoDownloadDetail => 'Installing still asks for one tap';
+
+  @override
+  String get checkNow => 'Check now';
+
+  @override
+  String get upToDate => 'reason is up to date';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Version $version is ready to install';
+  }
+
+  @override
+  String updateDownloading(String version) {
+    return 'Downloading version $version';
+  }
+
+  @override
+  String get updateDownloadAndInstall => 'Download and install';
+
+  @override
+  String get updateInstall => 'Install';
+
+  @override
+  String get updateFailed => 'Could not download the update';
+
+  @override
+  String get updateInstallBlocked =>
+      'Allow reason to install apps, then try again';
+
+  @override
+  String get errorNoSensor => 'This phone has no motion sensor';
 
   @override
   String get batteryOptimization => 'Battery optimization';

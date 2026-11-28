@@ -19,6 +19,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onJoltSamples,
     required this.onStartSensitivityTest,
     required this.onStopSensitivityTest,
+    required this.onCheckUpdates,
   });
 
   final Settings initial;
@@ -30,6 +31,7 @@ class SettingsScreen extends StatefulWidget {
   final Stream<JoltSample> Function() onJoltSamples;
   final Future<void> Function(CrashSensitivity) onStartSensitivityTest;
   final Future<void> Function() onStopSensitivityTest;
+  final Future<void> Function(BuildContext) onCheckUpdates;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -429,6 +431,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
             label: (language) => languageNames[language] ?? l10n.languageSystem,
             onSelected: (language) =>
                 _change(_draft.copyWith(language: language)),
+          ),
+        ),
+        _SwitchRow(
+          label: l10n.checkUpdates,
+          detail: l10n.checkUpdatesDetail,
+          value: _draft.checkUpdates,
+          onChanged: (value) => _change(_draft.copyWith(checkUpdates: value)),
+        ),
+        _SwitchRow(
+          label: l10n.autoDownloadUpdates,
+          detail: l10n.autoDownloadDetail,
+          value: _draft.autoDownloadUpdates,
+          onChanged: _draft.checkUpdates
+              ? (value) => _change(_draft.copyWith(autoDownloadUpdates: value))
+              : null,
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onCheckUpdates(context),
+            icon: const Icon(Icons.system_update_alt, size: 18),
+            label: Text(l10n.checkNow),
           ),
         ),
         _BatteryRow(l10n: l10n),
