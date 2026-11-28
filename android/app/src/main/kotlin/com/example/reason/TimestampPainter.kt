@@ -3,6 +3,7 @@ package com.example.reason
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.Size
@@ -28,13 +29,26 @@ class TimestampPainter(zoneId: String?) {
     }
     private val box = RectF()
 
-    fun draw(canvas: Canvas, size: Size, rotationDegrees: Int, mirrored: Boolean) {
+    fun draw(
+        canvas: Canvas,
+        size: Size,
+        crop: Rect,
+        rotationDegrees: Int,
+        mirrored: Boolean,
+    ) {
         today.time = System.currentTimeMillis()
         val text = format.format(today)
         val rotation = ((rotationDegrees % 360) + 360) % 360
         val upright = rotation == 90 || rotation == 270
-        val frameWidth = if (upright) size.height else size.width
-        val frameHeight = if (upright) size.width else size.height
+        // The buffer is larger than the video: the corner has to come from the
+        // crop, or the text lands outside the visible frame and gets cut.
+        val visible = if (crop.width() > 0 && crop.height() > 0) {
+            crop
+        } else {
+            Rect(0, 0, size.width, size.height)
+        }
+        val frameWidth = if (upright) visible.height() else visible.width()
+        val frameHeight = if (upright) visible.width() else visible.height()
         val shortest = min(frameWidth, frameHeight).toFloat()
 
         paint.textSize = shortest * 0.045f
@@ -50,24 +64,24 @@ class TimestampPainter(zoneId: String?) {
         val anchorY: Float
         when (rotation) {
             90 -> {
-                // Bottom right of the rotated video is the top right of the buffer.
-                anchorX = size.width.toFloat()
-                anchorY = 0f
+                // Bottom right of the rotated video is the top right of the crop.
+                anchorX = visible.right.toFloat()
+                anchorY = visible.top.toFloat()
             }
 
             180 -> {
-                anchorX = 0f
-                anchorY = 0f
+                anchorX = visible.left.toFloat()
+                anchorY = visible.top.toFloat()
             }
 
             270 -> {
-                anchorX = 0f
-                anchorY = size.height.toFloat()
+                anchorX = visible.left.toFloat()
+                anchorY = visible.bottom.toFloat()
             }
 
             else -> {
-                anchorX = size.width.toFloat()
-                anchorY = size.height.toFloat()
+                anchorX = visible.right.toFloat()
+                anchorY = visible.bottom.toFloat()
             }
         }
 

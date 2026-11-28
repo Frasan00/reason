@@ -58,6 +58,7 @@ class CameraSession(
     private var boundConfig: Config? = null
     private var overlay: OverlayEffect? = null
     private var stampUnsupported = false
+    private var loggedStampFrame = false
     private val paintHandler = Handler(Looper.getMainLooper())
     private var released = false
 
@@ -159,9 +160,18 @@ class CameraSession(
                     )
                 }
                 effect.setOnDrawListener { frame ->
+                    if (!loggedStampFrame) {
+                        loggedStampFrame = true
+                        Log.i(
+                            "reason",
+                            "stamp frame size=${frame.size} crop=${frame.cropRect} " +
+                                "rotation=${frame.rotationDegrees} mirror=${frame.isMirroring}",
+                        )
+                    }
                     painter.draw(
                         frame.overlayCanvas,
                         frame.size,
+                        frame.cropRect,
                         frame.rotationDegrees,
                         frame.isMirroring,
                     )
