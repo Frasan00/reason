@@ -293,6 +293,7 @@ class RecorderService : LifecycleService() {
             "recording" to recordingRequested,
             "warning" to warning,
             "lastError" to lastError,
+            "stampGeometry" to if (::session.isInitialized) session.stampGeometry else null,
         )
     }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/errors.dart';
@@ -99,6 +101,19 @@ Future<String?> _download(
   UpdateInfo info,
 ) async {
   final l10n = AppLocalizations.of(context);
+  final progress = ValueNotifier<double?>(null);
+  final subscription = recorder.updateProgress.listen(
+    (value) => progress.value = value.fraction,
+    onError: (Object _) {},
+  );
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) =>
+          _DownloadingDialog(version: info.versionName, progress: progress),
+    ),
+  );
   try {
     final path = await recorder.downloadUpdate(info);
     if (path.isEmpty) {
@@ -109,6 +124,48 @@ Future<String?> _download(
   } on RecorderException catch (error) {
     if (context.mounted) _snack(context, error.text(l10n));
     return null;
+  } finally {
+    await subscription.cancel();
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => progress.dispose());
+  }
+}
+
+/// Shown while the APK is fetched, so the download is never invisible.
+class _DownloadingDialog extends StatelessWidget {
+  const _DownloadingDialog({required this.version, required this.progress});
+
+  final String version;
+  final ValueNotifier<double?> progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      canPop: false,
+      child: AlertDialog(
+        title: Text(l10n.updateDownloading(version)),
+        content: ValueListenableBuilder<double?>(
+          valueListenable: progress,
+          builder: (context, fraction, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LinearProgressIndicator(value: fraction, minHeight: 6),
+              const SizedBox(height: 12),
+              Text(
+                fraction == null
+                    ? l10n.checking
+                    : '${(fraction * 100).round()}%',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

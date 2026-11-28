@@ -485,6 +485,13 @@ class RecordingOverlay extends StatelessWidget {
                 fontFeatures: figures,
               ),
             ),
+            if (status.stampGeometry != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                status.stampGeometry!,
+                style: textTheme.labelSmall?.copyWith(color: Colors.white54),
+              ),
+            ],
             const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(2),

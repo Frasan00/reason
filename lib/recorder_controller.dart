@@ -20,6 +20,7 @@ class RecorderStatus {
     required this.recording,
     this.warning,
     this.lastError,
+    this.stampGeometry,
   });
 
   static const idle = RecorderStatus(
@@ -56,6 +57,9 @@ class RecorderStatus {
           ? map['warning'] as String
           : null,
       lastError: map['lastError'] is String ? map['lastError'] as String : null,
+      stampGeometry: map['stampGeometry'] is String
+          ? map['stampGeometry'] as String
+          : null,
     );
   }
 
@@ -71,6 +75,7 @@ class RecorderStatus {
   final bool recording;
   final String? warning;
   final String? lastError;
+  final String? stampGeometry;
 
   bool get isBusy => state == 'starting' || state == 'stopping';
 }
@@ -115,6 +120,25 @@ class RecorderException implements Exception {
 
   @override
   String toString() => '$code: $message';
+}
+
+@immutable
+class DownloadProgress {
+  const DownloadProgress({required this.downloaded, required this.total});
+
+  factory DownloadProgress.fromMap(Map<Object?, Object?> map) {
+    int value(Object? raw) => raw is num ? raw.toInt() : 0;
+    return DownloadProgress(
+      downloaded: value(map['downloaded']),
+      total: value(map['total']),
+    );
+  }
+
+  final int downloaded;
+  final int total;
+
+  double? get fraction =>
+      total > 0 ? (downloaded / total).clamp(0.0, 1.0) : null;
 }
 
 @immutable
@@ -179,6 +203,7 @@ class RecorderController extends ChangeNotifier {
   static const _channel = MethodChannel('reason/recorder');
   static const _events = EventChannel('reason/recorder_events');
   static const _testEvents = EventChannel('reason/crash_test_events');
+  static const _updateEvents = EventChannel('reason/update_events');
 
   RecorderStatus _status = RecorderStatus.idle;
   StreamSubscription<dynamic>? _subscription;
@@ -300,6 +325,11 @@ class RecorderController extends ChangeNotifier {
       debugPrint('Could not stop the sensor test: ${error.message}');
     }
   }
+
+  Stream<DownloadProgress> get updateProgress => _updateEvents
+      .receiveBroadcastStream()
+      .where((event) => event is Map)
+      .map((event) => DownloadProgress.fromMap(event as Map<Object?, Object?>));
 
   Future<UpdateInfo?> checkForUpdate() async {
     final raw = await _invoke('checkForUpdate');

@@ -47,6 +47,7 @@ class RecorderPlugin(
     private val methodChannel = MethodChannel(messenger, "reason/recorder")
     private val eventChannel = EventChannel(messenger, "reason/recorder_events")
     private val testChannel = EventChannel(messenger, "reason/crash_test_events")
+    private val updateChannel = EventChannel(messenger, "reason/update_events")
     private val mainHandler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
 
@@ -70,10 +71,20 @@ class RecorderPlugin(
     private var testSink: EventChannel.EventSink? = null
     private var testHits = 0
     private var lastTestEmit = 0L
+    private var updateSink: EventChannel.EventSink? = null
 
     fun register() {
         methodChannel.setMethodCallHandler(this)
         eventChannel.setStreamHandler(this)
+        updateChannel.setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                updateSink = events
+            }
+
+            override fun onCancel(arguments: Any?) {
+                updateSink = null
+            }
+        })
         testChannel.setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
                 testSink = events
@@ -781,7 +792,13 @@ class RecorderPlugin(
             checksumUrl = call.argument<String>("checksumUrl"),
         )
         io.execute {
-            val file = runCatching { Updater.download(context, info) }.getOrNull()
+            val file = runCatching {
+                Updater.download(context, info) { done, total ->
+                    updateSink?.success(
+                        mapOf("downloaded" to done, "total" to total),
+                    )
+                }
+            }.getOrNull()
             mainHandler.post {
                 if (file == null) {
                     result.error("update_failed", "Could not download the update", null)

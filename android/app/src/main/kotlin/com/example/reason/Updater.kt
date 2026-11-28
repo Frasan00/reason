@@ -56,11 +56,15 @@ object Updater {
     }
 
     /** Downloads the APK into the cache and checks it against the published hash. */
-    fun download(context: Context, info: UpdateInfo): File {
+    fun download(
+        context: Context,
+        info: UpdateInfo,
+        onProgress: (Long, Long) -> Unit = { _, _ -> },
+    ): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val target = File(dir, "reason-${info.versionName}.apk")
-        copy(info.apkUrl, target)
+        copy(info.apkUrl, target, onProgress)
         val expected = info.checksumUrl
             ?.let { read(it) }
             ?.trim()
@@ -86,15 +90,32 @@ object Updater {
         }
     }.getOrNull()
 
-    private fun copy(url: String, target: File) {
+    private fun copy(url: String, target: File, onProgress: (Long, Long) -> Unit) {
         val connection = open(url)
         try {
             if (connection.responseCode !in 200..299) {
                 throw IllegalStateException("Download failed (${connection.responseCode})")
             }
+            val total = connection.contentLengthLong.coerceAtLeast(0L)
+            var done = 0L
+            var lastEmit = 0L
             connection.inputStream.use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
+                target.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        done += read
+                        val now = System.currentTimeMillis()
+                        if (now - lastEmit > 250) {
+                            lastEmit = now
+                            onProgress(done, total)
+                        }
+                    }
+                }
             }
+            onProgress(done, total.coerceAtLeast(done))
         } finally {
             connection.disconnect()
         }

@@ -33,6 +33,8 @@ class TimestampPainter(zoneId: String?) {
         canvas: Canvas,
         size: Size,
         crop: Rect,
+        videoWidth: Int,
+        videoHeight: Int,
         rotationDegrees: Int,
         mirrored: Boolean,
     ) {
@@ -40,12 +42,22 @@ class TimestampPainter(zoneId: String?) {
         val text = format.format(today)
         val rotation = ((rotationDegrees % 360) + 360) % 360
         val upright = rotation == 90 || rotation == 270
-        // The buffer is larger than the video: the corner has to come from the
-        // crop, or the text lands outside the visible frame and gets cut.
-        val visible = if (crop.width() > 0 && crop.height() > 0) {
-            crop
-        } else {
-            Rect(0, 0, size.width, size.height)
+        // The buffer is larger than the video and has a different shape, so the
+        // recorded area is a centred crop of it. Use the video size when it is
+        // known, then the frame crop, then the whole buffer.
+        val visible = when {
+            videoWidth > 0 && videoHeight > 0 -> {
+                val area = StampGeometry.visible(
+                    size.width,
+                    size.height,
+                    videoWidth,
+                    videoHeight,
+                )
+                Rect(area[0], area[1], area[0] + area[2], area[1] + area[3])
+            }
+
+            crop.width() > 0 && crop.height() > 0 -> crop
+            else -> Rect(0, 0, size.width, size.height)
         }
         val frameWidth = if (upright) visible.height() else visible.width()
         val frameHeight = if (upright) visible.width() else visible.height()
