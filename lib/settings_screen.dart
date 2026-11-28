@@ -317,6 +317,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           value: _draft.autoCar,
           onChanged: _setAutoCar,
         ),
+        _SettingRow(
+          label: l10n.carDays,
+          child: _WeekdayChoice(
+            days: _draft.carDays,
+            onChanged: (days) => _change(_draft.copyWith(carDays: days)),
+          ),
+        ),
         _SwitchRow(
           label: l10n.carBluetooth,
           detail: l10n.carBluetoothDetail,
@@ -1029,6 +1036,34 @@ class _TimeZoneDialogState extends State<_TimeZoneDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
+      ],
+    );
+  }
+}
+
+/// Monday to Sunday, each one a toggle. At least one day always stays on.
+class _WeekdayChoice extends StatelessWidget {
+  const _WeekdayChoice({required this.days, required this.onChanged});
+
+  final int days;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MaterialLocalizations.of(context).narrowWeekdays;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (var index = 0; index < 7; index++)
+          _ChoicePill(
+            label: narrow[(index + 1) % 7],
+            selected: days & (1 << index) != 0,
+            onTap: () {
+              final next = days ^ (1 << index);
+              if (next != 0) onChanged(next);
+            },
+          ),
       ],
     );
   }

@@ -170,4 +170,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Switch>(find.byType(Switch).at(1)).onChanged, isNull);
   });
+
+  testWidgets('car start can be limited to some weekdays', (tester) async {
+    Settings? saved;
+    await tester.pumpWidget(
+      settingsApp(Settings.defaults, onChanged: (next) => saved = next),
+    );
+    final controller = DefaultTabController.of(
+      tester.element(find.byType(TabBarView)),
+    );
+    controller.animateTo(2);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Active days'), findsOneWidget);
+    // Seven day pills, all selected by default.
+    expect(find.text('M'), findsWidgets);
+
+    // Turning the first day off clears bit 0.
+    await tester.tap(find.text('M').first);
+    await tester.pumpAndSettle();
+    expect(saved?.carDays, Settings.everyDay & ~1);
+  });
 }

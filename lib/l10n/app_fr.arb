@@ -37,6 +37,7 @@
   "close": "Fermer",
   "carStart": "Démarrer en voiture",
   "carStartDetail": "Enregistre toute seule quand un signal ci-dessous apparaît, parfois avec une notification à toucher",
+  "carDays": "Jours actifs",
   "carBluetooth": "Bluetooth de la voiture",
   "carBluetoothDetail": "Un appareil audio de la voiture se connecte",
   "carBluetoothInfo": "Démarre quand un appareil audio de voiture appairé se connecte et s'arrête quand il se déconnecte. Aucun capteur n'est utilisé, donc pas de batterie consommée. Nécessite l'autorisation Appareils à proximité. Un casque Bluetooth peut aussi la déclencher.",

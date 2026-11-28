@@ -129,6 +129,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistre toute seule quand un signal ci-dessous apparaît, parfois avec une notification à toucher';
 
   @override
+  String get carDays => 'Jours actifs';
+
+  @override
   String get carBluetooth => 'Bluetooth de la voiture';
 
   @override

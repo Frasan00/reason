@@ -129,6 +129,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Graba sola cuando aparece una señal de abajo, a veces con una notificación que tocar';
 
   @override
+  String get carDays => 'Días activos';
+
+  @override
   String get carBluetooth => 'Bluetooth del coche';
 
   @override

@@ -130,6 +130,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nimmt von selbst auf, sobald ein Signal unten erscheint, manchmal per Benachrichtigung zum Antippen';
 
   @override
+  String get carDays => 'Aktive Tage';
+
+  @override
   String get carBluetooth => 'Bluetooth im Auto';
 
   @override

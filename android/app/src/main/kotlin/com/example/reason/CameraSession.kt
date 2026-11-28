@@ -185,6 +185,7 @@ class CameraSession(
                         video?.height ?: 0,
                         frame.rotationDegrees,
                         frame.isMirroring,
+                        debug = if (loggedStampFrame) stampGeometry else null,
                     )
                     true
                 }

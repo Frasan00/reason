@@ -87,6 +87,14 @@ void main() {
     expect(settings.autoCar, isFalse);
   });
 
+  test('car days default to every day and survive a round trip', () {
+    expect(Settings.fromMap({}).carDays, Settings.everyDay);
+    final weekdays = Settings.defaults.copyWith(carDays: 0x1F);
+    expect(Settings.fromMap(weekdays.toMap()).carDays, 0x1F);
+    expect(Settings.fromMap({'carDays': 0}).carDays, Settings.everyDay);
+    expect(Settings.fromMap({'carDays': 999}).carDays, Settings.everyDay);
+  });
+
   test('update preferences survive a round trip', () {
     final settings = Settings.defaults.copyWith(
       checkUpdates: false,

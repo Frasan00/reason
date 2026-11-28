@@ -326,6 +326,12 @@ abstract class AppLocalizations {
   /// **'Records on its own when a signal below shows up, sometimes with a notification to tap'**
   String get carStartDetail;
 
+  /// No description provided for @carDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get carDays;
+
   /// No description provided for @carBluetooth.
   ///
   /// In en, this message translates to:

@@ -161,6 +161,7 @@ class Settings {
     this.carBluetooth = true,
     this.carMotion = true,
     this.carActivity = true,
+    this.carDays = everyDay,
     this.destroyAfterMinutes = 0,
     this.burnTimestamp = false,
     this.timeZone,
@@ -182,6 +183,7 @@ class Settings {
     sensitivity: CrashSensitivity.normal,
   );
 
+  static const everyDay = 0x7F;
   static const segmentOptions = [1, 3, 5];
   static const budgetOptions = [1, 2, 5];
   static const minSegmentMinutes = 1;
@@ -204,6 +206,9 @@ class Settings {
   final bool carBluetooth;
   final bool carMotion;
   final bool carActivity;
+
+  /// Bit 0 is Monday, bit 6 is Sunday.
+  final int carDays;
   final int destroyAfterMinutes;
   final bool burnTimestamp;
   final String? timeZone;
@@ -229,6 +234,7 @@ class Settings {
     bool? carBluetooth,
     bool? carMotion,
     bool? carActivity,
+    int? carDays,
     int? destroyAfterMinutes,
     bool? burnTimestamp,
     String? timeZone,
@@ -254,6 +260,7 @@ class Settings {
       carBluetooth: carBluetooth ?? this.carBluetooth,
       carMotion: carMotion ?? this.carMotion,
       carActivity: carActivity ?? this.carActivity,
+      carDays: carDays ?? this.carDays,
       destroyAfterMinutes: destroyAfterMinutes ?? this.destroyAfterMinutes,
       burnTimestamp: burnTimestamp ?? this.burnTimestamp,
       timeZone: clearTimeZone ? null : timeZone ?? this.timeZone,
@@ -295,6 +302,7 @@ class Settings {
     'carBluetooth': carBluetooth,
     'carMotion': carMotion,
     'carActivity': carActivity,
+    'carDays': carDays,
     'destroyAfterMinutes': destroyAfterMinutes,
     'burnTimestamp': burnTimestamp,
     'timeZone': timeZone,
@@ -328,6 +336,7 @@ class Settings {
       carBluetooth: map['carBluetooth'] != false,
       carMotion: map['carMotion'] != false,
       carActivity: map['carActivity'] != false,
+      carDays: _intInRange(map['carDays'], 1, everyDay, everyDay),
       destroyAfterMinutes: _intInRange(
         map['destroyAfterMinutes'],
         0,
@@ -360,6 +369,7 @@ class Settings {
         other.carBluetooth == carBluetooth &&
         other.carMotion == carMotion &&
         other.carActivity == carActivity &&
+        other.carDays == carDays &&
         other.destroyAfterMinutes == destroyAfterMinutes &&
         other.burnTimestamp == burnTimestamp &&
         other.timeZone == timeZone &&
@@ -385,6 +395,7 @@ class Settings {
     carBluetooth,
     carMotion,
     carActivity,
+    carDays,
     destroyAfterMinutes,
     burnTimestamp,
     timeZone,
@@ -423,6 +434,7 @@ class SettingsStore {
     await _preferences.setBool('carBluetooth', settings.carBluetooth);
     await _preferences.setBool('carMotion', settings.carMotion);
     await _preferences.setBool('carActivity', settings.carActivity);
+    await _preferences.setInt('carDays', settings.carDays);
     await _preferences.setInt(
       'destroyAfterMinutes',
       settings.destroyAfterMinutes,

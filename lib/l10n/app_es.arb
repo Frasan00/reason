@@ -37,6 +37,7 @@
   "close": "Cerrar",
   "carStart": "Iniciar en el coche",
   "carStartDetail": "Graba sola cuando aparece una señal de abajo, a veces con una notificación que tocar",
+  "carDays": "Días activos",
   "carBluetooth": "Bluetooth del coche",
   "carBluetoothDetail": "Se conecta un dispositivo de audio del coche",
   "carBluetoothInfo": "Empieza cuando un dispositivo de audio del coche vinculado se conecta y se detiene cuando se desconecta. No usa sensores, así que no gasta batería. Necesita el permiso Dispositivos cercanos. Unos auriculares Bluetooth también pueden activarla.",

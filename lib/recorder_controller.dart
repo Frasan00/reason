@@ -281,6 +281,7 @@ class RecorderController extends ChangeNotifier {
       'bluetooth': settings.carBluetooth,
       'motion': settings.carMotion,
       'activity': settings.carActivity,
+      'days': settings.carDays,
     });
   }
 

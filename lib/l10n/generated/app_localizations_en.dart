@@ -129,6 +129,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Records on its own when a signal below shows up, sometimes with a notification to tap';
 
   @override
+  String get carDays => 'Active days';
+
+  @override
   String get carBluetooth => 'Bluetooth car link';
 
   @override

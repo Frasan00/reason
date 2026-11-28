@@ -37,6 +37,7 @@
   "close": "Schließen",
   "carStart": "Im Auto starten",
   "carStartDetail": "Nimmt von selbst auf, sobald ein Signal unten erscheint, manchmal per Benachrichtigung zum Antippen",
+  "carDays": "Aktive Tage",
   "carBluetooth": "Bluetooth im Auto",
   "carBluetoothDetail": "Ein Auto-Audiogerät verbindet sich",
   "carBluetoothInfo": "Startet, wenn sich ein gekoppeltes Auto-Audiogerät verbindet, und stoppt, wenn es sich trennt. Nutzt keine Sensoren und kostet daher keinen Akku. Braucht die Berechtigung Geräte in der Nähe. Auch ein Bluetooth-Kopfhörer kann die Aufnahme auslösen.",

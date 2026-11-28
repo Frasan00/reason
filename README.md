@@ -13,7 +13,8 @@ budget is reached, so the phone keeps the last hours of the drive and nothing el
 - Storage: a budget in GB, plus "destroy after", from one hour to 365 days. Recording stops with a
   warning when the phone drops below 500 MB free.
 - Car start: recording begins on its own when a Bluetooth car device connects, when the phone
-  charges and moves, or when Google reports a vehicle. Each signal can be switched off.
+  charges and moves, or when Google reports a vehicle. Each signal can be switched off, and the
+  whole thing can be limited to chosen weekdays.
 - Optional timestamp burned into the bottom right of the frame, in the phone's time zone or one you
   pick from the full list, so footage from a trip abroad still reads in local time.
 - Optional microphone audio, off until you turn it on.

@@ -64,6 +64,7 @@ class RecorderPlugin(
     private var carAudio = false
     private var carStamp = false
     private var carZone: String? = null
+    private var carDays = Schedule.EVERY_DAY
     private var activityVisible = false
     private var testDetector: CrashDetector? = null
     private var testThreshold = 0f
@@ -496,6 +497,8 @@ class RecorderPlugin(
         carAudio = call.argument<Boolean>("audio") ?: false
         carStamp = call.argument<Boolean>("stamp") ?: false
         carZone = call.argument<String>("zone")
+        carDays = (call.argument<Any>("days") as? Number)?.toInt()
+            ?.takeIf { it in 1..0x7F } ?: Schedule.EVERY_DAY
         carSignals = CarDetector.Signals(
             bluetooth = call.argument<Boolean>("bluetooth") ?: true,
             motion = call.argument<Boolean>("motion") ?: true,
@@ -517,6 +520,7 @@ class RecorderPlugin(
 
     private fun startRecordingFromCar(reason: Int) {
         if (RecorderService.instance?.isRecordingSession == true) return
+        if (!Schedule.allows(carDays, Schedule.today())) return
         if (!cameraGranted()) {
             notifyCarDetected()
             return

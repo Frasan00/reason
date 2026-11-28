@@ -37,6 +37,7 @@ class TimestampPainter(zoneId: String?) {
         videoHeight: Int,
         rotationDegrees: Int,
         mirrored: Boolean,
+        debug: String? = null,
     ) {
         today.time = System.currentTimeMillis()
         val text = format.format(today)
@@ -114,5 +115,24 @@ class TimestampPainter(zoneId: String?) {
         canvas.drawRoundRect(box, padding, padding, boxPaint)
         canvas.drawText(text, textX, baseline, paint)
         canvas.restore()
+
+        if (debug != null) {
+            val debugPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.YELLOW
+                textSize = min(size.width, size.height) * 0.022f
+            }
+            canvas.drawRect(
+                visible.left.toFloat(),
+                visible.top.toFloat(),
+                visible.right.toFloat(),
+                visible.bottom.toFloat(),
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.RED
+                    style = Paint.Style.STROKE
+                    strokeWidth = debugPaint.textSize / 4f
+                },
+            )
+            canvas.drawText(debug, 8f, debugPaint.textSize * 1.4f, debugPaint)
+        }
     }
 }

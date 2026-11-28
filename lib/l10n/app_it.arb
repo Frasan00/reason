@@ -37,6 +37,7 @@
   "close": "Chiudi",
   "carStart": "Avvio in auto",
   "carStartDetail": "Registra da sola quando compare un segnale qui sotto, a volte con una notifica da toccare",
+  "carDays": "Giorni attivi",
   "carBluetooth": "Bluetooth dell'auto",
   "carBluetoothDetail": "Si collega un dispositivo audio dell'auto",
   "carBluetoothInfo": "Parte quando un dispositivo audio dell'auto si collega e si ferma quando si scollega. Non usa sensori, quindi non consuma batteria. Serve il permesso Dispositivi nelle vicinanze. Anche un paio di cuffie Bluetooth può farla partire.",

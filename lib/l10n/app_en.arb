@@ -37,6 +37,7 @@
   "close": "Close",
   "carStart": "Start in the car",
   "carStartDetail": "Records on its own when a signal below shows up, sometimes with a notification to tap",
+  "carDays": "Active days",
   "carBluetooth": "Bluetooth car link",
   "carBluetoothDetail": "A car audio device connects",
   "carBluetoothInfo": "Starts when a paired car audio device connects and stops when it disconnects. Uses no sensors, so it costs no battery. Needs the Nearby devices permission. A Bluetooth headset can trigger it too.",
