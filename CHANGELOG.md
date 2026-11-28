@@ -4,6 +4,12 @@ Every release gets a section here, however small the change. The release workflo
 that matches the tag, and fails the build if it is missing or empty, so a release cannot ship without
 one.
 
+## 0.1.10
+
+- The update APK is fetched by the Android download manager instead of a bare HTTP connection, so
+  the release redirect and a VPN no longer break it, and the system shows the download progress.
+- A failed download now reports why.
+
 ## 0.1.9
 
 - The stamp can sit in any of nine cells of the frame, picked from a grid in Settings, so a phone

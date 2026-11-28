@@ -14,7 +14,8 @@ extension RecorderErrorText on RecorderException {
     'picker_failed' || 'folder_unavailable' => l10n.errorFolder,
     'picker_busy' => l10n.errorPickerBusy,
     'install_blocked' => l10n.updateInstallBlocked,
-    'update_failed' => l10n.updateFailed,
+    'update_failed' =>
+      message.isEmpty ? l10n.updateFailed : '${l10n.updateFailed} ($message)',
     'no_sensor' || 'sensor_busy' => l10n.errorNoSensor,
     // A native message is English; show the localized fallback instead.
     _ => l10n.errorRecordingFailed,

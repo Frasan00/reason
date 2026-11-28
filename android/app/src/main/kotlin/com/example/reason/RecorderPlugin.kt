@@ -754,90 +754,6 @@ class RecorderPlugin(
         result.success(null)
     }
 
-    private fun updateChannel(manager: NotificationManager) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        manager.createNotificationChannel(
-            NotificationChannel(
-                UPDATE_CHANNEL_ID,
-                context.getString(R.string.update_channel_name),
-                NotificationManager.IMPORTANCE_LOW,
-            ).apply {
-                setSound(null, null)
-                setShowBadge(false)
-            },
-        )
-    }
-
-    private fun notifyDownloadStarted(versionName: String) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-            ?: return
-        updateChannel(manager)
-        runCatching {
-            manager.notify(
-                UPDATE_NOTIFICATION_ID,
-                NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_record)
-                    .setContentTitle(
-                        context.getString(R.string.update_downloading, versionName),
-                    )
-                    .setProgress(0, 0, true)
-                    .setOngoing(true)
-                    .setOnlyAlertOnce(true)
-                    .setContentIntent(openApp())
-                    .build(),
-            )
-        }
-    }
-
-    private fun notifyDownloadProgress(versionName: String, done: Long, total: Long) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-            ?: return
-        val percent = if (total > 0) (done * 100 / total).toInt() else -1
-        val left = (total - done).coerceAtLeast(0)
-        val body = if (percent < 0) {
-            context.getString(R.string.update_downloading, versionName)
-        } else {
-            context.getString(
-                R.string.update_left,
-                percent,
-                humanBytes(left),
-            )
-        }
-        runCatching {
-            manager.notify(
-                UPDATE_NOTIFICATION_ID,
-                NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_record)
-                    .setContentTitle(
-                        context.getString(R.string.update_downloading, versionName),
-                    )
-                    .setContentText(body)
-                    .setProgress(
-                        if (percent < 0) 0 else 100,
-                        if (percent < 0) 0 else percent,
-                        percent < 0,
-                    )
-                    .setOngoing(true)
-                    .setOnlyAlertOnce(true)
-                    .setContentIntent(openApp())
-                    .build(),
-            )
-        }
-    }
-
-    private fun clearDownloadNotification() {
-        runCatching {
-            context.getSystemService(NotificationManager::class.java)
-                ?.cancel(UPDATE_NOTIFICATION_ID)
-        }
-    }
-
-    private fun humanBytes(bytes: Long): String = when {
-        bytes >= 1024L * 1024L -> "%.0f MB".format(bytes / (1024.0 * 1024.0))
-        bytes >= 1024L -> "%.0f KB".format(bytes / 1024.0)
-        else -> "$bytes B"
-    }
-
     private fun installedVersionCode(): Long = runCatching {
         val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.packageManager.getPackageInfo(
@@ -883,19 +799,23 @@ class RecorderPlugin(
             checksumUrl = call.argument<String>("checksumUrl"),
         )
         io.execute {
-            notifyDownloadStarted(info.versionName)
-            val file = runCatching {
-                Updater.download(context, info) { done, total ->
+            val title = context.getString(R.string.update_downloading, info.versionName)
+            val outcome = runCatching {
+                Updater.download(context, info, title) { done, total ->
                     updateSink?.success(
                         mapOf("downloaded" to done, "total" to total),
                     )
-                    notifyDownloadProgress(info.versionName, done, total)
                 }
-            }.getOrNull()
-            clearDownloadNotification()
+            }
+            val file = outcome.getOrNull()
             mainHandler.post {
                 if (file == null) {
-                    result.error("update_failed", "Could not download the update", null)
+                    result.error(
+                        "update_failed",
+                        outcome.exceptionOrNull()?.message
+                            ?: "Could not download the update",
+                        null,
+                    )
                 } else {
                     result.success(file.absolutePath)
                 }
@@ -1055,8 +975,6 @@ class RecorderPlugin(
 
     private companion object {
         const val TEST_EMIT_MS = 100L
-        const val UPDATE_CHANNEL_ID = "reason.updates"
-        const val UPDATE_NOTIFICATION_ID = 3
         const val CAR_CHANNEL_ID = "reason.car"
         const val REQUEST_PICK_FOLDER = 7101
         val CAMERA_VALUES = setOf("rear", "front")

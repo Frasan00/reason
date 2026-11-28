@@ -1,6 +1,8 @@
 package com.example.reason
 
+import android.app.DownloadManager
 import android.content.Context
+import android.net.Uri
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -55,29 +57,87 @@ object Updater {
         )
     }
 
-    /** Downloads the APK into the cache and checks it against the published hash. */
+    /**
+     * Downloads the APK through the system download manager, which follows the
+     * release redirect, survives a VPN and shows its own progress notification.
+     */
     fun download(
         context: Context,
         info: UpdateInfo,
+        title: String,
         onProgress: (Long, Long) -> Unit = { _, _ -> },
     ): File {
-        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        val manager = context.getSystemService(DownloadManager::class.java)
+            ?: throw IllegalStateException("No download manager")
+        val dir = File(context.getExternalFilesDir(null), "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val target = File(dir, "reason-${info.versionName}.apk")
-        copy(info.apkUrl, target, onProgress)
+        val name = "reason-${info.versionName}.apk"
+        File(dir, name).delete()
+
+        val request = DownloadManager.Request(Uri.parse(info.apkUrl))
+            .setTitle(title)
+            .setDescription(title)
+            .setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE,
+            )
+            .setDestinationInExternalFilesDir(context, null, "updates/$name")
+            .setAllowedOverMetered(true)
+            .setAllowedOverRoaming(false)
+        val id = manager.enqueue(request)
+
+        while (true) {
+            Thread.sleep(400)
+            val cursor = manager.query(
+                DownloadManager.Query().setFilterById(id),
+            ) ?: continue
+            cursor.use {
+                if (!it.moveToFirst()) continue
+                val status = it.getInt(
+                    it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS),
+                )
+                val done = it.getLong(
+                    it.getColumnIndexOrThrow(
+                        DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR,
+                    ),
+                )
+                val total = it.getLong(
+                    it.getColumnIndexOrThrow(
+                        DownloadManager.COLUMN_TOTAL_SIZE_BYTES,
+                    ),
+                )
+                when (status) {
+                    DownloadManager.STATUS_SUCCESSFUL -> {
+                        val file = File(dir, name)
+                        verify(file, info)
+                        return file
+                    }
+
+                    DownloadManager.STATUS_FAILED -> {
+                        val reason = it.getInt(
+                            it.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON),
+                        )
+                        throw IllegalStateException("Download failed, reason $reason")
+                    }
+
+                    else -> onProgress(done, total)
+                }
+            }
+        }
+    }
+
+    private fun verify(file: File, info: UpdateInfo) {
+        if (!file.exists() || file.length() == 0L) {
+            throw IllegalStateException("The downloaded file is empty")
+        }
         val expected = info.checksumUrl
             ?.let { read(it) }
             ?.trim()
             ?.split(Regex("\\s+"))
             ?.firstOrNull()
-        if (!expected.isNullOrEmpty()) {
-            val actual = sha256(target)
-            if (!expected.equals(actual, ignoreCase = true)) {
-                target.delete()
-                throw IllegalStateException("The APK does not match its checksum")
-            }
+        if (!expected.isNullOrEmpty() && !expected.equals(sha256(file), ignoreCase = true)) {
+            file.delete()
+            throw IllegalStateException("The APK does not match its checksum")
         }
-        return target
     }
 
     private fun read(url: String): String? = runCatching {
@@ -89,37 +149,6 @@ object Updater {
             connection.disconnect()
         }
     }.getOrNull()
-
-    private fun copy(url: String, target: File, onProgress: (Long, Long) -> Unit) {
-        val connection = open(url)
-        try {
-            if (connection.responseCode !in 200..299) {
-                throw IllegalStateException("Download failed (${connection.responseCode})")
-            }
-            val total = connection.contentLengthLong.coerceAtLeast(0L)
-            var done = 0L
-            var lastEmit = 0L
-            connection.inputStream.use { input ->
-                target.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read <= 0) break
-                        output.write(buffer, 0, read)
-                        done += read
-                        val now = System.currentTimeMillis()
-                        if (now - lastEmit > 250) {
-                            lastEmit = now
-                            onProgress(done, total)
-                        }
-                    }
-                }
-            }
-            onProgress(done, total.coerceAtLeast(done))
-        } finally {
-            connection.disconnect()
-        }
-    }
 
     private fun open(url: String): HttpURLConnection {
         return (URL(url).openConnection() as HttpURLConnection).apply {
