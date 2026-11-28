@@ -6,9 +6,11 @@ import android.content.pm.PackageManager
 import android.media.MediaFormat
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.camera.core.CameraEffect
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
 import androidx.camera.effects.OverlayEffect
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
@@ -165,16 +167,16 @@ class CameraSession(
                     )
                     true
                 }
-                newPreview.setEffect(effect)
-                newVideoCapture.setEffect(effect)
                 overlay = effect
             }
-            cameraProvider.bindToLifecycle(
-                lifecycleOwner,
-                selector,
-                newPreview,
-                newVideoCapture,
-            )
+            // Effects only reach the pipeline through a use case group; binding the
+            // use cases one by one silently drops them.
+            val group = UseCaseGroup.Builder()
+                .addUseCase(newPreview)
+                .addUseCase(newVideoCapture)
+                .apply { overlay?.let { addEffect(it) } }
+                .build()
+            cameraProvider.bindToLifecycle(lifecycleOwner, selector, group)
             recorder = newRecorder
             videoCapture = newVideoCapture
             preview = newPreview
@@ -188,6 +190,7 @@ class CameraSession(
             releaseOverlay()
             if (useStamp) {
                 // Some devices refuse effects. A stamp is cosmetic; recording is not.
+                Log.e("reason", "Timestamp overlay rejected, recording without it", error)
                 stampUnsupported = true
                 bindInternal(cameraProvider, config, rotation)
                 return
