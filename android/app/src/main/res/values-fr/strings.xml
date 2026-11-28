@@ -23,4 +23,7 @@
     <string name="car_reason_motion">mouvement</string>
     <string name="car_reason_google">Google</string>
     <string name="car_reason_other">signaux de la voiture</string>
+    <string name="update_channel_name">Mises à jour</string>
+    <string name="update_downloading">Téléchargement de reason %1$s</string>
+    <string name="update_left">%1$d%% · %2$s restants</string>
 </resources>

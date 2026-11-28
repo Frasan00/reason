@@ -70,7 +70,6 @@ class RecorderPlugin(
     private var testThreshold = 0f
     private var testManager: SensorManager? = null
     private var testSink: EventChannel.EventSink? = null
-    private var testHits = 0
     private var lastTestEmit = 0L
     private var updateSink: EventChannel.EventSink? = null
 
@@ -113,7 +112,6 @@ class RecorderPlugin(
                 values[2],
                 SystemClock.elapsedRealtime(),
             )
-            if (counted) testHits++
             val now = SystemClock.elapsedRealtime()
             if (!counted && now - lastTestEmit < TEST_EMIT_MS) return
             lastTestEmit = now
@@ -122,7 +120,6 @@ class RecorderPlugin(
                     "jolt" to detector.lastJoltMps2,
                     "threshold" to testThreshold,
                     "counted" to counted,
-                    "hits" to testHits,
                 ),
             )
         }
@@ -150,7 +147,6 @@ class RecorderPlugin(
         // otherwise the counter stops at one for the first minute.
         testDetector = CrashDetector(testThreshold, lockWindowMs = 0L)
         testManager = manager
-        testHits = 0
         lastTestEmit = 0L
         val registered = manager.registerListener(
             testListener,
@@ -751,6 +747,90 @@ class RecorderPlugin(
         result.success(null)
     }
 
+    private fun updateChannel(manager: NotificationManager) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        manager.createNotificationChannel(
+            NotificationChannel(
+                UPDATE_CHANNEL_ID,
+                context.getString(R.string.update_channel_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                setSound(null, null)
+                setShowBadge(false)
+            },
+        )
+    }
+
+    private fun notifyDownloadStarted(versionName: String) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+            ?: return
+        updateChannel(manager)
+        runCatching {
+            manager.notify(
+                UPDATE_NOTIFICATION_ID,
+                NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_record)
+                    .setContentTitle(
+                        context.getString(R.string.update_downloading, versionName),
+                    )
+                    .setProgress(0, 0, true)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setContentIntent(openApp())
+                    .build(),
+            )
+        }
+    }
+
+    private fun notifyDownloadProgress(versionName: String, done: Long, total: Long) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+            ?: return
+        val percent = if (total > 0) (done * 100 / total).toInt() else -1
+        val left = (total - done).coerceAtLeast(0)
+        val body = if (percent < 0) {
+            context.getString(R.string.update_downloading, versionName)
+        } else {
+            context.getString(
+                R.string.update_left,
+                percent,
+                humanBytes(left),
+            )
+        }
+        runCatching {
+            manager.notify(
+                UPDATE_NOTIFICATION_ID,
+                NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_record)
+                    .setContentTitle(
+                        context.getString(R.string.update_downloading, versionName),
+                    )
+                    .setContentText(body)
+                    .setProgress(
+                        if (percent < 0) 0 else 100,
+                        if (percent < 0) 0 else percent,
+                        percent < 0,
+                    )
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setContentIntent(openApp())
+                    .build(),
+            )
+        }
+    }
+
+    private fun clearDownloadNotification() {
+        runCatching {
+            context.getSystemService(NotificationManager::class.java)
+                ?.cancel(UPDATE_NOTIFICATION_ID)
+        }
+    }
+
+    private fun humanBytes(bytes: Long): String = when {
+        bytes >= 1024L * 1024L -> "%.0f MB".format(bytes / (1024.0 * 1024.0))
+        bytes >= 1024L -> "%.0f KB".format(bytes / 1024.0)
+        else -> "$bytes B"
+    }
+
     private fun installedVersionCode(): Long = runCatching {
         val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.packageManager.getPackageInfo(
@@ -796,13 +876,16 @@ class RecorderPlugin(
             checksumUrl = call.argument<String>("checksumUrl"),
         )
         io.execute {
+            notifyDownloadStarted(info.versionName)
             val file = runCatching {
                 Updater.download(context, info) { done, total ->
                     updateSink?.success(
                         mapOf("downloaded" to done, "total" to total),
                     )
+                    notifyDownloadProgress(info.versionName, done, total)
                 }
             }.getOrNull()
+            clearDownloadNotification()
             mainHandler.post {
                 if (file == null) {
                     result.error("update_failed", "Could not download the update", null)
@@ -965,6 +1048,8 @@ class RecorderPlugin(
 
     private companion object {
         const val TEST_EMIT_MS = 100L
+        const val UPDATE_CHANNEL_ID = "reason.updates"
+        const val UPDATE_NOTIFICATION_ID = 3
         const val CAR_CHANNEL_ID = "reason.car"
         const val REQUEST_PICK_FOLDER = 7101
         val CAMERA_VALUES = setOf("rear", "front")

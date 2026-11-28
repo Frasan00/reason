@@ -32,7 +32,6 @@
   "testSensitivity": "Prova la sensibilità",
   "testSensitivityBody": "Scuoti o batti il telefono come sta in auto. La barra mostra l'urto in questo momento, la linea rossa è la soglia.",
   "testThreshold": "Conta oltre {g} g",
-  "testHits": "Colpi che proteggerebbero una clip: {count}",
   "testOncePerMinute": "Durante la registrazione una clip viene protetta al massimo una volta al minuto, quindi più colpi di fila proteggono una sola clip.",
   "close": "Chiudi",
   "carStart": "Avvio in auto",

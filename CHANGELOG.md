@@ -4,6 +4,12 @@ Every release gets a section here, however small the change. The release workflo
 that matches the tag, and fails the build if it is missing or empty, so a release cannot ship without
 one.
 
+## 0.1.8
+
+- The sensitivity test shows the live jolt against the threshold; the hit counter is gone.
+- Downloading an update posts a notification with the percentage and how much is left, next to the
+  progress dialog in the app.
+
 ## 0.1.7
 
 - Car start can be limited to chosen weekdays, Monday to Sunday, separate from the signal switches.

@@ -175,7 +175,6 @@ class JoltSample {
     required this.joltMps2,
     required this.thresholdMps2,
     required this.counted,
-    required this.hits,
   });
 
   factory JoltSample.fromMap(Map<Object?, Object?> map) {
@@ -184,7 +183,6 @@ class JoltSample {
       joltMps2: value(map['jolt']),
       thresholdMps2: value(map['threshold']),
       counted: map['counted'] == true,
-      hits: map['hits'] is num ? (map['hits'] as num).toInt() : 0,
     );
   }
 
@@ -193,7 +191,6 @@ class JoltSample {
   final double joltMps2;
   final double thresholdMps2;
   final bool counted;
-  final int hits;
 
   double get joltG => joltMps2 / gravity;
   double get thresholdG => thresholdMps2 / gravity;

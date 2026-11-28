@@ -49,12 +49,7 @@ class _SensitivityTestSheetState extends State<SensitivityTestSheet> {
         builder: (context, snapshot) {
           final sample =
               snapshot.data ??
-              const JoltSample(
-                joltMps2: 0,
-                thresholdMps2: 0,
-                counted: false,
-                hits: 0,
-              );
+              const JoltSample(joltMps2: 0, thresholdMps2: 0, counted: false);
           final threshold = sample.thresholdG > 0 ? sample.thresholdG : 1.5;
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -84,13 +79,6 @@ class _SensitivityTestSheetState extends State<SensitivityTestSheet> {
                   ),
                   const SizedBox(width: 6),
                   Text('g', style: theme.textTheme.titleMedium),
-                  const Spacer(),
-                  Text(
-                    l10n.testHits(sample.hits),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 12),

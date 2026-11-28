@@ -110,11 +110,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String testHits(Object count) {
-    return 'Golpes que protegerían un clip: $count';
-  }
-
-  @override
   String get testOncePerMinute =>
       'Mientras grabas, un clip se protege como mucho una vez por minuto, así que varios golpes seguidos protegen un solo clip.';
 

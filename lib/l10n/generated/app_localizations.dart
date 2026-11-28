@@ -296,12 +296,6 @@ abstract class AppLocalizations {
   /// **'Counts above {g} g'**
   String testThreshold(Object g);
 
-  /// No description provided for @testHits.
-  ///
-  /// In en, this message translates to:
-  /// **'Hits that would protect a clip: {count}'**
-  String testHits(Object count);
-
   /// No description provided for @testOncePerMinute.
   ///
   /// In en, this message translates to:

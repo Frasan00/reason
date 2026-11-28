@@ -32,18 +32,12 @@ void main() {
     expect(started, isTrue);
 
     samples.add(
-      const JoltSample(
-        joltMps2: 17.65,
-        thresholdMps2: 14.71,
-        counted: true,
-        hits: 3,
-      ),
+      const JoltSample(joltMps2: 17.65, thresholdMps2: 14.71, counted: true),
     );
     await tester.pump();
 
     expect(find.text('1.8'), findsOneWidget);
     expect(find.text('Counts above 1.5 g'), findsOneWidget);
-    expect(find.text('Hits that would protect a clip: 3'), findsOneWidget);
     expect(find.text('Test the sensitivity'), findsOneWidget);
 
     await tester.pumpWidget(_app(const SizedBox.shrink()));

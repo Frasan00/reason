@@ -110,11 +110,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String testHits(Object count) {
-    return 'Hits that would protect a clip: $count';
-  }
-
-  @override
   String get testOncePerMinute =>
       'While recording, a clip is protected at most once a minute, so several jolts in a row still protect one clip.';
 

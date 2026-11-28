@@ -32,7 +32,6 @@
   "testSensitivity": "Tester la sensibilité",
   "testSensitivityBody": "Secoue ou tapote le téléphone comme il est posé dans la voiture. La barre montre le choc en direct, la ligne rouge est le seuil.",
   "testThreshold": "Compte au-delà de {g} g",
-  "testHits": "Coups qui protégeraient un clip : {count}",
   "testOncePerMinute": "Pendant l'enregistrement, un clip est protégé une fois par minute au maximum : plusieurs chocs d'affilée protègent un seul clip.",
   "close": "Fermer",
   "carStart": "Démarrer en voiture",

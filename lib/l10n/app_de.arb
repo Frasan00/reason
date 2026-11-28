@@ -32,7 +32,6 @@
   "testSensitivity": "Empfindlichkeit testen",
   "testSensitivityBody": "Schüttle oder klopfe auf das Telefon, wie es im Auto liegt. Der Balken zeigt den Stoß gerade, die rote Linie ist die Schwelle.",
   "testThreshold": "Zählt ab {g} g",
-  "testHits": "Stöße, die eine Aufnahme schützen würden: {count}",
   "testOncePerMinute": "Während der Aufnahme wird eine Aufnahme höchstens einmal pro Minute geschützt, mehrere Stöße hintereinander schützen also eine einzige Aufnahme.",
   "close": "Schließen",
   "carStart": "Im Auto starten",

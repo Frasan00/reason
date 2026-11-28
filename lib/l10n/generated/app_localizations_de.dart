@@ -111,11 +111,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String testHits(Object count) {
-    return 'Stöße, die eine Aufnahme schützen würden: $count';
-  }
-
-  @override
   String get testOncePerMinute =>
       'Während der Aufnahme wird eine Aufnahme höchstens einmal pro Minute geschützt, mehrere Stöße hintereinander schützen also eine einzige Aufnahme.';
 
